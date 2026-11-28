@@ -28,7 +28,13 @@
       }
       pe('pointerdown', cx, cy);
       pe('pointermove', cx + 33, cy - 26);
-      document.title = 'SHOT READY';
+      setTimeout(function () {
+        st.dispatchEvent(new w.PointerEvent('pointerup', {
+          pointerId: 31, pointerType: 'touch', isPrimary: true,
+          clientX: cx + 33, clientY: cy - 26, button: 0, buttons: 0, bubbles: true, cancelable: true
+        }));
+        document.title = 'SHOT READY';
+      }, 380);
     }, 500);
   }
   f.addEventListener('load', boot);
