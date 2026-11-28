@@ -949,18 +949,19 @@ var GameCore = (function () {
 
   var CFG_R = {
     copRadius: 15,
-    copSpeed: 96,
-    copChase: 140,
+    copSpeed: 92,
+    copChase: 132,
     copLightRange: 340,
     copLightHalfAngle: 0.42,
     copAmbient: 78,
-    copCatchRange: 30,
+    copCatchRange: 28,
     copSpotTime: 3.2,
+    copNotice: 0.3,
+    mateAlert: 210,
     playerVision: 236,
     hideReach: 18,
     gemReach: 44,
-    hiddenDiscover: 150,
-    hiddenStepped: 46
+    hiddenDiscover: 150
   };
 
   var COP_STARTS = [
@@ -997,6 +998,7 @@ var GameCore = (function () {
       walk: Math.random() * 10,
       phase: Math.random() * TAU,
       chaseT: 0,
+      seeT: 0,
       target: null,
       lastSeen: null,
       alert: 0
@@ -1079,8 +1081,8 @@ var GameCore = (function () {
     if (!r || r.caught) return false;
     var d = distXY(r.x, r.y, c.x, c.y);
     if (r === g.player && r.hidden) {
-      // đang trốn: chỉ bị lộ khi cảnh sát đứng sát hoặc rọi đèn đúng vào chỗ trốn
-      return d < CFG_R.hiddenStepped || (d < CFG_R.hiddenDiscover && copLightHits(c, r.x, r.y, d));
+      // đang trốn: cảnh sát đi ngang qua không thấy, chỉ lộ khi đèn rọi trúng chỗ trốn
+      return d < CFG_R.hiddenDiscover && copLightHits(c, r.x, r.y, d);
     }
     if (d < CFG_R.copAmbient) return hasLOS(c.x, c.y, r.x, r.y);
     return copLightHits(c, r.x, r.y, d);
@@ -1102,7 +1104,14 @@ var GameCore = (function () {
     c.walk += dt;
     var seen = copSpot(g, c);
     if (seen) {
-      if (c.state !== 'chase') g.events.push({ type: 'spotted', x: seen.x, y: seen.y });
+      // cảnh sát cần một nhịp mới nhận ra — người chơi có 0.3s để né
+      if (c.seeT === 0 && c.state !== 'chase') g.events.push({ type: 'spotted', x: seen.x, y: seen.y });
+      c.seeT += dt;
+    } else {
+      c.seeT = 0;
+    }
+    var noticed = seen && (c.state === 'chase' || c.seeT >= CFG_R.copNotice);
+    if (noticed) {
       if (seen === g.player && seen.hidden) {
         unhide(g);
         g.events.push({ type: 'found', x: seen.x, y: seen.y });
@@ -1167,6 +1176,7 @@ var GameCore = (function () {
       var d = distXY(c.x, c.y, m.x, m.y);
       if (d > CFG_R.copLightRange) continue;
       if (copLightHits(c, m.x, m.y, d)) return true;
+      if (d < CFG_R.mateAlert && hasLOS(c.x, c.y, m.x, m.y)) return true;
       if (d < CFG.fearRadius && hasLOS(c.x, c.y, m.x, m.y)) return true;
     }
     return false;
@@ -1285,10 +1295,10 @@ var GameCore = (function () {
     // cảnh sát AI
     for (var j = 0; j < g.cops.length; j++) updateCop(g, g.cops[j], dt);
 
-    // bị bắt
+    // bị bắt (đang trốn thì cảnh sát phải rọi đèn trúng mới thấy — xem copSees)
     for (var b = 0; b < g.cops.length; b++) {
       var cb = g.cops[b];
-      if (distXY(cb.x, cb.y, pl.x, pl.y) <= CFG_R.copCatchRange) {
+      if (!pl.hidden && distXY(cb.x, cb.y, pl.x, pl.y) <= CFG_R.copCatchRange) {
         pl.caught = true;
         g.events.push({ type: 'bust', x: pl.x, y: pl.y });
         g.shake = 12;
@@ -1297,7 +1307,7 @@ var GameCore = (function () {
       }
       for (var k = 0; k < g.mates.length; k++) {
         var mb = g.mates[k];
-        if (mb.caught) continue;
+        if (mb.caught || mb.state === 'hide') continue;
         if (distXY(cb.x, cb.y, mb.x, mb.y) <= CFG_R.copCatchRange) {
           mb.caught = true;
           mb.state = 'caught';
