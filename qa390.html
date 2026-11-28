@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=430">
+<title>QA 390×844</title>
+<style>
+  html,body{margin:0;padding:0;background:#1b2030}
+  #f{display:block;width:390px;height:844px;border:0}
+</style>
+</head>
+<body>
+<iframe id="f" width="390" height="844"></iframe>
+<script>
+window.__gameErrs = [];
+window.__gameLogs = [];
+var f = document.getElementById('f');
+window.__frame = f;
+
+var hook = '<' + 'script>' +
+  'window.__errs=[];' +
+  'window.onerror=function(m,s,l,c,e){try{parent.__gameErrs.push("error: "+m+" @"+l+":"+c);}catch(x){}};' +
+  'window.addEventListener("unhandledrejection",function(e){try{parent.__gameErrs.push("rejection: "+e.reason);}catch(x){}});' +
+  'var _ce=console.error;console.error=function(){try{parent.__gameErrs.push("console.error: "+Array.prototype.join.call(arguments," "));}catch(x){}_ce.apply(console,arguments);};' +
+  'var _cw=console.warn;console.warn=function(){try{parent.__gameLogs.push("console.warn: "+Array.prototype.join.call(arguments," "));}catch(x){}_cw.apply(console,arguments);};' +
+  '<' + '/script>';
+
+fetch('./index.html?qa=' + Date.now())
+  .then(function (r) { return r.text(); })
+  .then(function (html) {
+    f.srcdoc = html.replace('<head>', '<head>' + hook);
+  })
+  .catch(function (e) { window.__gameErrs.push('fetch failed: ' + e); });
+</script>
+</body>
+</html>
