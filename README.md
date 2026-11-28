@@ -15,7 +15,7 @@ Game HTML5 gọn trong một file duy nhất (`index.html`), chơi trực tiếp
 ## Điều khiển
 
 - **Máy tính:** phím mũi tên / WASD để di chuyển, Space để bắt.
-- **Điện thoại:** nút mũi tên ở góc trái, nút 🔦 Bắt! ở góc phải.
+- **Điện thoại:** kéo **cần gạt tròn** ở góc trái để đi theo mọi hướng (360°), nút 🔦 Bắt! ở góc phải. Kéo cần gạt bằng ngón cái trái trong khi ngón phải bấm Bắt! — hai tay cùng lúc đều được.
 
 ---
 
