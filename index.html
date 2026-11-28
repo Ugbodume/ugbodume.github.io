@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Cảnh sát vs Tội phạm — Bản chơi thử</title>
+<title>Cops vs Robbers — Playable Demo</title>
 <style>
   :root{
     --stick: 132px;
@@ -51,7 +51,7 @@
   .chip.danger b{ color:#ff7b86; }
   @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.06);} }
 
-  /* ---------- cần gạt tròn (virtual joystick) ---------- */
+  /* ---------- round joystick (virtual stick) ---------- */
   #stick{
     position:fixed; z-index:7;
     left: calc(16px + env(safe-area-inset-left));
@@ -212,12 +212,12 @@
 <canvas id="cv"></canvas>
 
 <div id="hud">
-  <div class="chip" id="chipCaught"><span class="ico">🚔</span><b id="vCaught">0/3</b><span>bắt</span></div>
-  <div class="chip" id="chipStolen"><span class="ico">💎</span><b id="vStolen">0/5</b><span>bị trộm</span></div>
-  <div class="chip" id="chipTime"><span class="ico">⏱</span><b id="vTime">60</b><span>giây</span></div>
+  <div class="chip" id="chipCaught"><span class="ico">🚔</span><b id="vCaught">0/3</b><span>caught</span></div>
+  <div class="chip" id="chipStolen"><span class="ico">💎</span><b id="vStolen">0/5</b><span>stolen</span></div>
+  <div class="chip" id="chipTime"><span class="ico">⏱</span><b id="vTime">60</b><span>sec</span></div>
 </div>
 
-<div id="stick" role="slider" aria-label="Cần gạt di chuyển — kéo theo hướng muốn đi">
+<div id="stick" role="slider" aria-label="Movement stick — drag toward the way you want to go">
   <span class="tick up"></span>
   <span class="tick dn"></span>
   <span class="tick lf"></span>
@@ -225,21 +225,21 @@
   <div id="knob"><span class="grip"></span></div>
 </div>
 
-<button id="catch" aria-label="Bắt tội phạm"><span class="ico">🔦</span><span>Bắt!</span></button>
+<button id="catch" aria-label="Catch a robber"><span class="ico">🔦</span><span>Catch!</span></button>
 
 <div id="ov">
   <div class="card" id="card">
-    <h1>🚔 Cảnh sát <span class="vs">vs</span> Tội phạm</h1>
-    <p class="sub">Bản chơi thử · Bạn là Cảnh sát · 1 cảnh sát vs 3 tội phạm AI</p>
+    <h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>
+    <p class="sub">Playable demo · You are the Cop · 1 cop vs 3 AI robbers</p>
     <ul class="rules">
-      <li><span class="e">🔦</span><span>Rọi <b>đèn pin</b> quanh bản đồ để tìm 3 tên trộm đang lén lấy <b>5 viên kim cương 💎</b>. Tường chắn sáng — phải đi vòng mới thấy.</span></li>
-      <li><span class="e">🚔</span><span>Đứng <b>thật gần</b> một tên trộm rồi bấm nút <b>Bắt!</b> để tóm nó lại.</span></li>
-      <li><span class="e">🫣</span><span>Thấy đèn pin là chúng <b>chạy trốn vào tủ, thùng hàng, bụi cây</b> gần nhất. Rọi vào chỗ trốn để lùa chúng ra.</span></li>
-      <li><span class="e">😈</span><span class="lose">Trộm đủ <b>5/5</b> viên → <b>Phe Tội phạm thắng</b>.</span></li>
-      <li><span class="e">🏆</span><span class="win">Bắt đủ <b>3/3</b> tên, hoặc hết <b>60 giây</b> mà chúng chưa trộm đủ → <b>Phe Cảnh sát thắng</b>.</span></li>
+      <li><span class="e">🔦</span><span>Shine your <b>flashlight</b> around the map to find 3 robbers sneaking off with <b>5 diamonds 💎</b>. Walls block light, so you have to go around.</span></li>
+      <li><span class="e">🚔</span><span>Get <b>right up close</b> to a robber and hit <b>Catch!</b> to take them in.</span></li>
+      <li><span class="e">🫣</span><span>Once they see the light they <b>bolt for the nearest locker, crate or bush</b>. Shine into the hiding spot to flush them out.</span></li>
+      <li><span class="e">😈</span><span class="lose">Robbers get all <b>5/5</b> diamonds → <b>Robbers win</b>.</span></li>
+      <li><span class="e">🏆</span><span class="win">Catch all <b>3/3</b> robbers, or keep them from stealing all 5 before <b>60 seconds</b> run out → <b>Cops win</b>.</span></li>
     </ul>
-    <button class="big" id="btnStart">▶ Chơi ngay</button>
-    <p class="kbd">Máy tính: phím mũi tên / WASD + <b>Space</b> để bắt<br>Điện thoại: <b>kéo cần gạt tròn</b> góc trái để đi (360°), nút 🔦 Bắt! góc phải</p>
+    <button class="big" id="btnStart">▶ Play Now</button>
+    <p class="kbd">Desktop: arrow keys / WASD + <b>Space</b> to catch<br>Phone: <b>drag the round stick</b> on the left to move (360°), 🔦 Catch! on the right</p>
   </div>
 </div>
 
@@ -252,48 +252,48 @@ var GameCore = (function () {
   var TAU = Math.PI * 2;
 
   var WALLS = [
-    // Ranh giới bản đồ
+    // Map boundary
     { x: 0, y: 0, w: 1500, h: 30 },
     { x: 0, y: 1020, w: 1500, h: 30 },
     { x: 0, y: 0, w: 30, h: 1050 },
     { x: 1470, y: 0, w: 30, h: 1050 },
 
-    // Phòng A (trên trái)
+    // Room A (top left)
     { x: 500, y: 30, w: 28, h: 220 },
     { x: 500, y: 330, w: 28, h: 140 },
     { x: 30, y: 470, w: 170, h: 28 },
     { x: 290, y: 470, w: 210, h: 28 },
 
-    // Phòng B (trên giữa)
+    // Room B (top middle)
     { x: 1020, y: 30, w: 28, h: 170 },
     { x: 1020, y: 280, w: 28, h: 150 },
     { x: 528, y: 430, w: 172, h: 28 },
     { x: 780, y: 430, w: 240, h: 28 },
 
-    // Phòng C (trên phải)
+    // Room C (top right)
     { x: 1048, y: 520, w: 132, h: 28 },
     { x: 1260, y: 520, w: 210, h: 28 },
 
-    // Phòng D (dưới trái)
+    // Room D (bottom left)
     { x: 30, y: 700, w: 270, h: 28 },
     { x: 380, y: 700, w: 220, h: 28 },
     { x: 600, y: 700, w: 28, h: 120 },
     { x: 600, y: 900, w: 28, h: 120 },
 
-    // Kho bạc (giữa dưới)
+    // Vault (bottom middle)
     { x: 700, y: 640, w: 180, h: 28 },
     { x: 960, y: 640, w: 20, h: 28 },
     { x: 700, y: 640, w: 28, h: 260 },
     { x: 952, y: 668, w: 28, h: 232 },
     { x: 700, y: 900, w: 252, h: 28 },
 
-    // Phòng F (dưới phải)
+    // Room F (bottom right)
     { x: 1100, y: 660, w: 28, h: 100 },
     { x: 1100, y: 840, w: 28, h: 180 },
     { x: 1100, y: 660, w: 200, h: 28 },
     { x: 1380, y: 660, w: 90, h: 28 },
 
-    // Vật cản, cột, quầy
+    // Obstacles, pillars, counters
     { x: 300, y: 580, w: 140, h: 40 },
     { x: 760, y: 500, w: 180, h: 34 },
     { x: 180, y: 180, w: 40, h: 120 },
@@ -319,11 +319,11 @@ var GameCore = (function () {
   ];
 
   var GEMS = [
-    { x: 826, y: 780 },   // kho bạc
-    { x: 400, y: 150 },   // phòng A
-    { x: 1250, y: 130 },  // phòng C
-    { x: 270, y: 930 },   // phòng D
-    { x: 1230, y: 780 }   // phòng F
+    { x: 826, y: 780 },   // vault
+    { x: 400, y: 150 },   // room A
+    { x: 1250, y: 130 },  // room C
+    { x: 270, y: 930 },   // room D
+    { x: 1230, y: 780 }   // room F
   ];
 
   var PLAYER_START = { x: 560, y: 560 };
@@ -351,7 +351,7 @@ var GameCore = (function () {
     cell: 25
   };
 
-  /* ---------- hình học ---------- */
+  /* ---------- geometry ---------- */
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
   function circleRect(cx, cy, r, rc) {
@@ -415,7 +415,7 @@ var GameCore = (function () {
     return cur + normAngle(target - cur) * Math.min(1, k);
   }
 
-  /* ---------- lưới tìm đường ---------- */
+  /* ---------- pathfinding grid ---------- */
   var CELL = CFG.cell;
   var COLS = Math.ceil(W / CELL), ROWS = Math.ceil(H / CELL);
   var grid = new Uint8Array(COLS * ROWS);
@@ -466,7 +466,7 @@ var GameCore = (function () {
       var cur = q[head++];
       if (cur === t) { found = true; break; }
       var cxx = cur % COLS, cyy = (cur - cxx) / COLS;
-      // 4 hướng
+      // 4 directions
       var nb = [cur - 1, cur + 1, cur - COLS, cur + COLS];
       var okx = [cxx > 0, cxx < COLS - 1, true, true];
       var oky = [true, true, cyy > 0, cyy < ROWS - 1];
@@ -492,7 +492,7 @@ var GameCore = (function () {
     return path;
   }
 
-  /* ---------- di chuyển ---------- */
+  /* ---------- movement ---------- */
   function moveCircle(e, dx, dy) {
     var steps = Math.ceil((Math.abs(dx) + Math.abs(dy)) / 5) || 1;
     var sx = dx / steps, sy = dy / steps;
@@ -524,7 +524,7 @@ var GameCore = (function () {
     return false;
   }
 
-  // đường thẳng có đủ chỗ cho bán kính rad không (dùng để cắt góc an toàn)
+  // does a straight line leave room for radius rad (safe corner cutting)
   function clearLine(x1, y1, x2, y2, rad) {
     var dx = x2 - x1, dy = y2 - y1;
     var d = Math.sqrt(dx * dx + dy * dy);
@@ -550,7 +550,7 @@ var GameCore = (function () {
     return null;
   }
 
-  /* ---------- tạo ván ---------- */
+  /* ---------- game setup ---------- */
   function makeRobber(i) {
     var p = ROBBER_STARTS[i];
     var jx = p.x + (Math.random() - 0.5) * 70;
@@ -690,7 +690,7 @@ var GameCore = (function () {
       }
     }
 
-    // làm mượt: bỏ waypoint nếu đi thẳng tới waypoint kế tiếp mà không chạm tường
+    // smoothing: drop a waypoint when the next one is reachable in a straight line
     var guard = 0;
     while (r.path.length > 1 && guard++ < 6 &&
            clearLine(r.x, r.y, r.path[1].x, r.path[1].y, r.radius + 2)) {
@@ -715,7 +715,7 @@ var GameCore = (function () {
     r.repath -= dt;
     if (r.repath <= 0) r.path = null;
 
-    // kẹt góc: bỏ đường cũ, nếu bí quá thì nhích ra chỗ trống gần nhất
+    // stuck in a corner: drop the old path, and if badly stuck nudge to the nearest free spot
     var moved = Math.abs(r.x - r.lastX) + Math.abs(r.y - r.lastY);
     if (moved < speed * dt * 0.25) {
       r.stuckT += dt;
@@ -811,7 +811,7 @@ var GameCore = (function () {
     }
   }
 
-  /* ---------- bắt ---------- */
+  /* ---------- catching ---------- */
   function tryCatch(g) {
     if (g.status !== 'playing') return false;
     if (g.catchCd > 0) return false;
@@ -839,7 +839,7 @@ var GameCore = (function () {
       g.status = 'police';
       return true;
     }
-    // tên trộm khác nhận lại mục tiêu nếu mục tiêu vừa bị bỏ trống
+    // other robbers re-target if their gem was just freed up
     for (var j = 0; j < g.robbers.length; j++) {
       var o = g.robbers[j];
       if (o.caught) continue;
@@ -861,7 +861,7 @@ var GameCore = (function () {
     return best;
   }
 
-  /* ---------- vòng lặp ---------- */
+  /* ---------- game loop ---------- */
   function step(g, dt, input) {
     if (!g || g.status !== 'playing') return g;
     if (!(dt > 0)) return g;
@@ -877,7 +877,7 @@ var GameCore = (function () {
     var iy = clamp(input.my || 0, -1, 1);
     var mag = Math.sqrt(ix * ix + iy * iy);
     if (mag > 0.08) {
-      var spd = CFG.playerSpeed * Math.min(1, mag);   // cần gạt: nghiêng ít đi chậm, nghiêng hết đi nhanh
+      var spd = CFG.playerSpeed * Math.min(1, mag);   // stick: a small tilt walks slowly, full tilt runs
       ix /= mag; iy /= mag;
       pl.facing = approachAngle(pl.facing, Math.atan2(iy, ix), Math.min(1, dt * 15));
       moveCircle(pl, ix * spd * dt, iy * spd * dt);
@@ -901,7 +901,7 @@ var GameCore = (function () {
     return g;
   }
 
-  // khởi tạo tâm điểm trốn
+  // init hiding-spot centers
   for (var hi = 0; hi < HIDING.length; hi++) {
     HIDING[hi].cx = HIDING[hi].x + HIDING[hi].w / 2;
     HIDING[hi].cy = HIDING[hi].y + HIDING[hi].h / 2;
@@ -969,12 +969,12 @@ var GameCore = (function () {
   var stickEl = document.getElementById('stick');
   var knobEl = document.getElementById('knob');
 
-  // trạng thái cần gạt: id = ngón đang giữ, x/y = hướng đơn vị, mag = 0..1 (độ nghiêng)
+  // stick state: id = the finger holding it, x/y = unit direction, mag = 0..1 (tilt)
   var stick = { id: null, x: 0, y: 0, mag: 0, cx: 0, cy: 0, max: 40 };
   var STICK_DEAD = 0.12;
   var keys = {};
 
-  /* ---------------- khung hình ---------------- */
+  /* ---------------- frame ---------------- */
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
     if (cv.getBoundingClientRect) {
@@ -994,7 +994,7 @@ var GameCore = (function () {
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
 
-  /* ---------------- trạng thái HUD ---------------- */
+  /* ---------------- HUD state ---------------- */
   function updateHud() {
     var g = game;
     elCaught.textContent = g.caught + '/3';
@@ -1007,7 +1007,7 @@ var GameCore = (function () {
     if (g.catchCd > 0) btnCatch.classList.add('cool'); else btnCatch.classList.remove('cool');
   }
 
-  /* ---------------- vẽ ---------------- */
+  /* ---------------- drawing ---------------- */
   function rr(c, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
     c.beginPath();
@@ -1080,7 +1080,7 @@ var GameCore = (function () {
       var shake = occupied[i] ? Math.sin(t * 22 + i) * 1.4 : 0;
       ctx.save();
       ctx.translate(h.cx + shake, h.cy + shake * 0.6);
-      // vùng ẩn nấp (mờ)
+      // hiding zone (faint)
       ctx.save();
       ctx.strokeStyle = 'rgba(150,200,170,0.20)';
       ctx.lineWidth = 2;
@@ -1175,7 +1175,7 @@ var GameCore = (function () {
     ctx.beginPath(); ctx.ellipse(-10.5, 3, 4.6, 6.6, 0.35, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.ellipse(10.5, 1, 4.6, 6.6, -0.35, 0, TAU); ctx.fill();
 
-    // thân
+    // body
     var bg = ctx.createLinearGradient(0, -6, 0, 14);
     bg.addColorStop(0, '#3a5c9c');
     bg.addColorStop(1, '#1b2c52');
@@ -1183,11 +1183,11 @@ var GameCore = (function () {
     ctx.beginPath(); ctx.ellipse(0, 2, 11.5, 13, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#0a1226'; ctx.lineWidth = 2; ctx.stroke();
 
-    // đai lưng
+    // belt
     ctx.fillStyle = '#101b33';
     ctx.beginPath(); ctx.ellipse(0, 7.5, 10, 5, 0, 0, TAU); ctx.fill();
 
-    // đầu + mũ
+    // head + cap
     ctx.fillStyle = '#f3c496';
     ctx.beginPath(); ctx.arc(0, -7, 9, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#0a1226'; ctx.lineWidth = 1.6; ctx.stroke();
@@ -1196,12 +1196,12 @@ var GameCore = (function () {
     ctx.beginPath(); ctx.arc(0, -7.6, 9.4, 0, TAU); ctx.fill();
     ctx.fillStyle = '#e8c15a';
     ctx.beginPath(); ctx.arc(0, -8.5, 2.6, 0, TAU); ctx.fill();
-    // vành mũ hướng về phía trước
+    // cap brim facing forward
     ctx.fillStyle = '#16294a';
     ctx.beginPath(); ctx.ellipse(0, -15.2, 8.2, 3.4, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#0a1226'; ctx.lineWidth = 1.4; ctx.stroke();
 
-    // đèn pin
+    // flashlight
     ctx.fillStyle = '#2b3346';
     rr(ctx, 8.4, -6, 5.4, 12, 2.4); ctx.fill();
     ctx.strokeStyle = '#0a1226'; ctx.lineWidth = 1.4;
@@ -1232,7 +1232,7 @@ var GameCore = (function () {
     var bob = Math.sin(r.walk * (r.state === 'flee' ? 20 : 11)) * (r.state === 'flee' ? 1.8 : 1.1);
     ctx.translate(0, bob);
 
-    // túi đồ
+    // loot bag
     ctx.fillStyle = '#a98452';
     ctx.beginPath(); ctx.arc(11, 4, 7, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#5c4527'; ctx.lineWidth = 1.8; ctx.stroke();
@@ -1241,7 +1241,7 @@ var GameCore = (function () {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.save(); ctx.rotate(-Math.PI / 2); ctx.fillText('$', 11, -4); ctx.restore();
 
-    // thân áo sọc
+    // striped shirt body
     ctx.fillStyle = '#20222b';
     ctx.beginPath(); ctx.ellipse(0, 2, 10.6, 12.2, 0, 0, TAU); ctx.fill();
     ctx.save();
@@ -1252,7 +1252,7 @@ var GameCore = (function () {
     ctx.strokeStyle = '#0a0b10'; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.ellipse(0, 2, 10.6, 12.2, 0, 0, TAU); ctx.stroke();
 
-    // đầu: mũ len + mặt nạ
+    // head: beanie + mask
     ctx.fillStyle = '#f0bd8c';
     ctx.beginPath(); ctx.arc(0, -7.5, 8.6, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#0a0b10'; ctx.lineWidth = 1.6; ctx.stroke();
@@ -1261,7 +1261,7 @@ var GameCore = (function () {
     ctx.beginPath(); ctx.arc(0, -8, 9, 0, TAU); ctx.fill();
     ctx.fillStyle = '#2b2e38';
     ctx.beginPath(); ctx.ellipse(0, -14.4, 7.4, 2.8, 0, 0, TAU); ctx.fill();
-    // mặt nạ
+    // mask
     ctx.fillStyle = '#14161c';
     rr(ctx, -7.4, -9.6, 14.8, 5.4, 2.2); ctx.fill();
     ctx.fillStyle = '#fff';
@@ -1393,7 +1393,7 @@ var GameCore = (function () {
     ctx.arc(p.x, p.y, R, 0, TAU);
     ctx.fillStyle = grd;
     ctx.fill();
-    // hơi ấm cho vệt đèn
+    // warm tint over the beam
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     for (var i = 0; i < beamPts.length; i++) ctx.lineTo(beamPts[i].x, beamPts[i].y);
@@ -1474,7 +1474,7 @@ var GameCore = (function () {
 
     drawFloor(cam);
 
-    // điểm trốn đang có trộm ẩn
+    // hiding spots currently holding a robber
     var occupied = {};
     for (var i = 0; i < g.robbers.length; i++) {
       var rb = g.robbers[i];
@@ -1487,7 +1487,7 @@ var GameCore = (function () {
 
     for (var gi = 0; gi < g.gems.length; gi++) drawGem(g.gems[gi], g.t);
 
-    // trộm
+    // robbers
     for (var ri = 0; ri < g.robbers.length; ri++) {
       var r = g.robbers[ri];
       if (r.caught) continue;
@@ -1499,7 +1499,7 @@ var GameCore = (function () {
     drawPolice(g.player, g.t);
     drawWalls(cam);
 
-    // vòng báo bắt được
+    // catch-ready ring
     var near = C.nearestCatchable(g);
     if (near) drawCatchRing(near, g.t);
 
@@ -1512,14 +1512,14 @@ var GameCore = (function () {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawHints(cam);
 
-    // hiệu ứng chớp đèn khi bấm Bắt
+    // flashlight flash when Catch is pressed
     if (g.catchFlash > 0) {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.fillStyle = 'rgba(255,230,170,' + (g.catchFlash * 0.22).toFixed(3) + ')';
       ctx.fillRect(0, 0, viewW, viewH);
     }
 
-    // chữ nổi (toạ độ màn hình)
+    // floating text (screen coordinates)
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.save();
     ctx.translate(-cam.x * zoom, -cam.y * zoom);
@@ -1527,7 +1527,7 @@ var GameCore = (function () {
     drawFloats(dt || 0.016);
     ctx.restore();
 
-    // viền tối
+    // vignette
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     var vg = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.42, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.75);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1536,16 +1536,16 @@ var GameCore = (function () {
     ctx.fillRect(0, 0, viewW, viewH);
   }
 
-  /* ---------------- sự kiện ---------------- */
+  /* ---------------- events ---------------- */
   function drainEvents() {
     var ev = game.events;
     for (var i = 0; i < ev.length; i++) {
       var e = ev[i];
       if (e.type === 'catch') {
-        floats.push({ x: e.x, y: e.y - 20, text: 'Bắt được! 🚔', color: '#ffd166', life: 1.4 });
+        floats.push({ x: e.x, y: e.y - 20, text: 'Caught! 🚔', color: '#ffd166', life: 1.4 });
         beep(660, 0.08, 0.09); setTimeout(function () { beep(990, 0.12, 0.08); }, 70);
       } else if (e.type === 'steal') {
-        floats.push({ x: e.x, y: e.y - 20, text: 'Mất đồ! 💎', color: '#ff7b86', life: 1.3 });
+        floats.push({ x: e.x, y: e.y - 20, text: 'Stolen! 💎', color: '#ff7b86', life: 1.3 });
         hints.push({ x: e.x, y: e.y, life: 3.6 });
         beep(180, 0.16, 0.09);
       } else if (e.type === 'miss') {
@@ -1556,7 +1556,7 @@ var GameCore = (function () {
     game.events.length = 0;
   }
 
-  /* ---------------- âm thanh nhỏ ---------------- */
+  /* ---------------- small sounds ---------------- */
   var actx = null;
   function beep(freq, dur, vol) {
     try {
@@ -1577,10 +1577,10 @@ var GameCore = (function () {
       gn.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       o.start(now);
       o.stop(now + dur + 0.02);
-    } catch (err) { /* im lặng */ }
+    } catch (err) { /* stay silent */ }
   }
 
-  /* ---------------- vòng lặp ---------------- */
+  /* ---------------- frame loop ---------------- */
   function frame(ts) {
     if (!lastTs) lastTs = ts;
     var dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
@@ -1617,7 +1617,7 @@ var GameCore = (function () {
     requestAnimationFrame(frame);
   }
 
-  /* ---------------- màn hình ---------------- */
+  /* ---------------- screens ---------------- */
   function startGame() {
     game = C.createGame();
     floats.length = 0;
@@ -1635,23 +1635,23 @@ var GameCore = (function () {
   function endGame() {
     running = false;
     var win = game.status === 'police';
-    var medal = win ? '🏆' : '😈';
-    var title = win ? 'Phe Cảnh sát thắng!' : 'Phe Tội phạm thắng!';
+    var medal = win ? '🏆' : '💎';
+    var title = win ? 'Cops Win!' : 'Robbers Win!';
     var note = win
-      ? (game.caught >= 3 ? 'Bắt gọn cả 3 tên trộm — quá đỉnh!' : 'Hết giờ mà tụi nó chưa trộm đủ 5 viên kim cương.')
-      : 'Tụi trộm đã lấy đủ 5 viên kim cương mất rồi!';
+      ? (game.caught >= 3 ? 'All 3 robbers caught — flawless!' : 'Time ran out and they never got all 5 diamonds.')
+      : 'The robbers got away with all 5 diamonds!';
 
     card.innerHTML =
       '<div class="medal">' + medal + '</div>' +
       '<h1 style="text-align:center;margin-bottom:6px">' + title + '</h1>' +
       '<p class="sub" style="text-align:center;margin-bottom:16px">' + note + '</p>' +
       '<div class="stat">' +
-      '<div><b>' + game.caught + '/3</b><span>TỘI PHẠM BỊ BẮT</span></div>' +
-      '<div><b>' + game.stolen + '/5</b><span>ĐỒ BỊ TRỘM</span></div>' +
-      '<div><b>' + Math.max(0, Math.ceil(game.timeLeft)) + 's</b><span>CÒN LẠI</span></div>' +
+      '<div><b>' + game.caught + '/3</b><span>ROBBERS CAUGHT</span></div>' +
+      '<div><b>' + game.stolen + '/5</b><span>DIAMONDS STOLEN</span></div>' +
+      '<div><b>' + Math.max(0, Math.ceil(game.timeLeft)) + 's</b><span>TIME LEFT</span></div>' +
       '</div>' +
-      '<button class="big" id="btnStart">🔄 Chơi lại</button>' +
-      '<p class="kbd">Mách nhỏ: rọi đèn quanh các chỗ trốn (tủ, thùng, bụi cây) để lùa trộm ra, rồi áp sát bấm Bắt!</p>';
+      '<button class="big" id="btnStart">🔄 Play Again</button>' +
+      '<p class="kbd">Tip: shine into the hiding spots (lockers, crates, bushes) to flush robbers out, then get close and hit Catch!</p>';
 
     document.getElementById('btnStart').addEventListener('click', startGame);
 
@@ -1662,7 +1662,7 @@ var GameCore = (function () {
 
   document.getElementById('btnStart').addEventListener('click', startGame);
 
-  /* ---------------- điều khiển: cần gạt tròn ---------------- */
+  /* ---------------- controls: round joystick ---------------- */
   function setKnob(dx, dy) {
     knobEl.style.transform = 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
   }
@@ -1699,14 +1699,14 @@ var GameCore = (function () {
       d = stick.max;
     }
     setKnob(dx, dy);
-    var tilt = d / stick.max;                    // 0..1 theo độ dài kéo
+    var tilt = d / stick.max;                    // 0..1 by drag distance
     if (tilt < STICK_DEAD) {
-      stick.x = 0; stick.y = 0; stick.mag = 0;   // vùng chết quanh tâm
+      stick.x = 0; stick.y = 0; stick.mag = 0;   // dead zone around the center
     } else {
       var k = (tilt - STICK_DEAD) / (1 - STICK_DEAD);
       stick.x = d > 0.001 ? dx / d : 0;
       stick.y = d > 0.001 ? dy / d : 0;
-      stick.mag = 0.45 + 0.55 * Math.min(1, k);  // nghiêng nhẹ vẫn đi, nghiêng hết = tốc độ tối đa
+      stick.mag = 0.45 + 0.55 * Math.min(1, k);  // a light tilt still moves, full tilt = max speed
     }
   }
 
@@ -1714,7 +1714,7 @@ var GameCore = (function () {
     if (window.PointerEvent) {
       stickEl.addEventListener('pointerdown', function (e) {
         e.preventDefault();
-        if (stick.id !== null) return;           // ngón thứ hai chạm đế: bỏ qua, giữ nguyên ngón đang kéo
+        if (stick.id !== null) return;           // a second finger on the base: ignore, keep the dragging finger
         try { stickEl.setPointerCapture(e.pointerId); } catch (err) {}
         stickDown(e.pointerId, e.clientX, e.clientY);
       });
@@ -1731,7 +1731,7 @@ var GameCore = (function () {
       stickEl.addEventListener('pointercancel', release);
       stickEl.addEventListener('lostpointercapture', release);
     } else {
-      // Safari cũ không có Pointer Events
+      // older Safari without Pointer Events
       var tid = null;
       stickEl.addEventListener('touchstart', function (e) {
         if (tid !== null) return;
@@ -1786,7 +1786,7 @@ var GameCore = (function () {
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
   document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
 
-  /* ---------------- khởi động ---------------- */
+  /* ---------------- boot ---------------- */
   window.__game = function () { return game; };
   resize();
   updateHud();
