@@ -196,6 +196,43 @@
   .stat span{ font-size:11px; color:#8ea2c9; letter-spacing:.3px; }
   .medal{ font-size:40px; text-align:center; line-height:1; margin:2px 0 8px; }
 
+  /* ---------- start screen: two sides ---------- */
+  .big + .big{ margin-top:10px; }
+  .big.alt{
+    background: linear-gradient(180deg, #7d5cff, #4a2fc4);
+    box-shadow: 0 10px 24px rgba(96,64,220,.42), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .side{
+    display:block; width:100%; margin:12px 0 0; padding:9px 8px;
+    background:none; border:none; color:#8ea2c9; font-size:13px; font-weight:700;
+    letter-spacing:.3px; cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+    touch-action:manipulation;
+  }
+
+  /* ---------- action button: robber mode ---------- */
+  #catch.act-steal{
+    border-color: rgba(120,240,180,.6);
+    background: radial-gradient(circle at 50% 32%, #58e39b 0%, #1fae76 55%, #0b6344 100%);
+    box-shadow: 0 10px 26px rgba(31,174,118,.42), inset 0 2px 0 rgba(255,255,255,.28);
+  }
+  #catch.act-hide{
+    border-color: rgba(150,185,255,.6);
+    background: radial-gradient(circle at 50% 32%, #7f95ff 0%, #4557da 55%, #22308c 100%);
+    box-shadow: 0 10px 26px rgba(69,87,218,.45), inset 0 2px 0 rgba(255,255,255,.28);
+  }
+  #catch.act-out{
+    border-color: rgba(120,225,255,.6);
+    background: radial-gradient(circle at 50% 32%, #67d8ff 0%, #2196cf 55%, #0d5b83 100%);
+    box-shadow: 0 10px 26px rgba(33,150,207,.42), inset 0 2px 0 rgba(255,255,255,.28);
+  }
+  #catch.idle{ filter: grayscale(.55) brightness(.78); }
+  #catch::before{
+    content:''; position:absolute; inset:7px; border-radius:50%;
+    background: conic-gradient(rgba(190,255,225,.9) calc(var(--p,0) * 360deg), rgba(255,255,255,0) 0);
+    opacity:0; transition:opacity .12s ease; pointer-events:none;
+  }
+  #catch.stealing::before{ opacity:.55; }
+
   @media (max-height: 640px){
     :root{ --stick: 116px; --knob: 50px; }
     #catch{ width:92px; height:92px; font-size:15px; }
@@ -230,16 +267,16 @@
 <div id="ov">
   <div class="card" id="card">
     <h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>
-    <p class="sub">Playable demo · You are the Cop · 1 cop vs 3 AI robbers</p>
+    <p class="sub">Playable demo · Pick your side · 1 cop vs 3 AI robbers, or a robber vs 2 AI cops</p>
     <ul class="rules">
-      <li><span class="e">🔦</span><span>Shine your <b>flashlight</b> around the map to find 3 robbers sneaking off with <b>5 diamonds 💎</b>. Walls block light, so you have to go around.</span></li>
-      <li><span class="e">🚔</span><span>Get <b>right up close</b> to a robber and hit <b>Catch!</b> to take them in.</span></li>
-      <li><span class="e">🫣</span><span>Once they see the light they <b>bolt for the nearest locker, crate or bush</b>. Shine into the hiding spot to flush them out.</span></li>
-      <li><span class="e">😈</span><span class="lose">Robbers get all <b>5/5</b> diamonds → <b>Robbers win</b>.</span></li>
-      <li><span class="e">🏆</span><span class="win">Catch all <b>3/3</b> robbers, or keep them from stealing all 5 before <b>60 seconds</b> run out → <b>Cops win</b>.</span></li>
+      <li><span class="e">👮</span><span><b>Play as Cop:</b> sweep your <b>flashlight</b> to find 3 robbers stealing <b>5 diamonds 💎</b>. Get <b>right up close</b> and hit <b>Catch!</b></span></li>
+      <li><span class="e">🏆</span><span class="win">Catch all <b>3/3</b>, or keep them from stealing all 5 before <b>60 seconds</b> run out → <b>Cops win</b>.</span></li>
+      <li><span class="e">🥷</span><span><b>Play as Robber:</b> loot all <b>5 diamonds</b> with 2 AI crewmates while <b>2 AI cops</b> sweep their lights. <b>Hide</b> in lockers, crates and bushes; if a light catches you, a cop chases you down.</span></li>
+      <li><span class="e">💎</span><span class="lose">Steal <b>5/5</b> → <b>Robbers win</b>. Get caught → <b>Cops win</b>.</span></li>
     </ul>
-    <button class="big" id="btnStart">▶ Play Now</button>
-    <p class="kbd">Desktop: arrow keys / WASD + <b>Space</b> to catch<br>Phone: <b>drag the round stick</b> on the left to move (360°), 🔦 Catch! on the right</p>
+    <button class="big" id="btnCop">👮 Play as Cop</button>
+    <button class="big alt" id="btnRobber">🥷 Play as Robber</button>
+    <p class="kbd">Desktop: arrow keys / WASD to move, <b>Space</b> for the action button<br>Phone: <b>drag the round stick</b> on the left (360°), action button on the right</p>
   </div>
 </div>
 
@@ -580,6 +617,7 @@ var GameCore = (function () {
 
   function createGame() {
     var g = {
+      mode: 'cop',
       status: 'playing',
       timeLeft: CFG.gameTime,
       player: {
@@ -608,14 +646,17 @@ var GameCore = (function () {
   }
 
   /* ---------- AI ---------- */
+  function crewOf(g) { return g.robbers || g.mates || []; }
+
   function pickGem(g, r) {
     var best = -1, bd = Infinity, i, j;
+    var crew = crewOf(g);
     for (i = 0; i < g.gems.length; i++) {
       var gem = g.gems[i];
       if (gem.taken) continue;
       var claimed = false;
-      for (j = 0; j < g.robbers.length; j++) {
-        var o = g.robbers[j];
+      for (j = 0; j < crew.length; j++) {
+        var o = crew[j];
         if (o !== r && !o.caught && o.target === i) { claimed = true; break; }
       }
       if (claimed) continue;
@@ -645,17 +686,18 @@ var GameCore = (function () {
     r.spot = null;
   }
 
-  function pickSpot(g, r) {
+  function pickSpot(g, r, thx, thy) {
     var best = null, bs = Infinity;
     for (var i = 0; i < HIDING.length; i++) {
       var h = HIDING[i];
       if (!h.cx) { h.cx = h.x + h.w / 2; h.cy = h.y + h.h / 2; }
       if (r.spot === h && pointInRect(r.x, r.y, h)) continue;
       var dSelf = Math.sqrt((h.cx - r.x) * (h.cx - r.x) + (h.cy - r.y) * (h.cy - r.y));
-      var dPl = Math.sqrt((h.cx - g.player.x) * (h.cx - g.player.x) + (h.cy - g.player.y) * (h.cy - g.player.y));
+      var dPl = Math.sqrt((h.cx - thx) * (h.cx - thx) + (h.cy - thy) * (h.cy - thy));
       var score = (dSelf + Math.max(0, 320 - dPl) * 1.35) * (0.82 + Math.random() * 0.36);
-      for (var j = 0; j < g.robbers.length; j++) {
-        var o = g.robbers[j];
+      var crew = crewOf(g);
+      for (var j = 0; j < crew.length; j++) {
+        var o = crew[j];
         if (o === r || o.caught) continue;
         if (o.state === 'hide' && o.spot === h) score += 900;
       }
@@ -665,7 +707,9 @@ var GameCore = (function () {
   }
 
   function fleeTo(g, r) {
-    var spot = pickSpot(g, r);
+    var thx = g.threatX === undefined ? g.player.x : g.threatX;
+    var thy = g.threatY === undefined ? g.player.y : g.threatY;
+    var spot = pickSpot(g, r, thx, thy);
     r.stealT = 0;
     r.target = -1;
     if (!spot) { r.state = 'seek'; r.path = null; return; }
@@ -745,15 +789,9 @@ var GameCore = (function () {
     return hasLOS(p.x, p.y, x, y);
   }
 
-  function updateRobber(g, r, dt) {
+  function robberThink(g, r, dt, scared, d) {
     if (r.caught) return;
     r.walk += dt;
-    var p = g.player;
-    var dx = r.x - p.x, dy = r.y - p.y;
-    var d = Math.sqrt(dx * dx + dy * dy);
-    var lit = isLit(g, r.x, r.y, d);
-    var los = d < 420 ? hasLOS(r.x, r.y, p.x, p.y) : false;
-    var scared = lit || (d < CFG.fearRadius && los);
     if (scared) r.alert = 1.2; else r.alert = Math.max(0, r.alert - dt);
 
     if (r.state === 'hide') {
@@ -907,15 +945,402 @@ var GameCore = (function () {
     HIDING[hi].cy = HIDING[hi].y + HIDING[hi].h / 2;
   }
 
+  /* ================= MODE: PLAY AS ROBBER ================= */
+
+  var CFG_R = {
+    copRadius: 15,
+    copSpeed: 96,
+    copChase: 140,
+    copLightRange: 340,
+    copLightHalfAngle: 0.42,
+    copAmbient: 78,
+    copCatchRange: 30,
+    copSpotTime: 3.2,
+    playerVision: 236,
+    hideReach: 18,
+    gemReach: 44,
+    hiddenDiscover: 150,
+    hiddenStepped: 46
+  };
+
+  var COP_STARTS = [
+    { x: 300, y: 220 },
+    { x: 1290, y: 930 }
+  ];
+
+  var PATROL_POINTS = [
+    { x: 300, y: 300 }, { x: 800, y: 200 }, { x: 1300, y: 300 }, { x: 1400, y: 600 },
+    { x: 1000, y: 950 }, { x: 500, y: 900 }, { x: 220, y: 620 }, { x: 920, y: 560 },
+    { x: 1180, y: 480 }, { x: 650, y: 380 }
+  ];
+
+  function distXY(ax, ay, bx, by) {
+    var dx = ax - bx, dy = ay - by;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  // cảnh sát AI: đi tuần, quét đèn, đuổi theo tên trộm lọt vào đèn
+  function makeCop(i) {
+    var s = nearestFreePoint(COP_STARTS[i].x, COP_STARTS[i].y, CFG_R.copRadius + 6) || COP_STARTS[i];
+    return {
+      id: i,
+      x: s.x, y: s.y,
+      radius: CFG_R.copRadius,
+      facing: Math.random() * TAU,
+      dir: Math.random() * TAU,
+      state: 'patrol',
+      way: null,
+      path: null,
+      repath: 0,
+      lastX: s.x, lastY: s.y,
+      stuckT: 0,
+      walk: Math.random() * 10,
+      phase: Math.random() * TAU,
+      chaseT: 0,
+      target: null,
+      lastSeen: null,
+      alert: 0
+    };
+  }
+
+  function makeMate(i, x, y) {
+    var free = nearestFreePoint(x, y, CFG.robberRadius + 4) || { x: x, y: y };
+    return {
+      id: i,
+      x: free.x, y: free.y,
+      radius: CFG.robberRadius,
+      facing: Math.PI * 0.75,
+      state: 'seek',
+      target: -1,
+      spot: null,
+      path: null,
+      repath: 0,
+      stealT: 0,
+      stealNeed: CFG.stealTime * (0.85 + Math.random() * 0.3),
+      hideT: 0,
+      alert: 0,
+      caught: false,
+      walk: Math.random() * 10,
+      lastX: free.x, lastY: free.y,
+      stuckT: 0
+    };
+  }
+
+  function createRobberGame() {
+    var g = {
+      mode: 'robber',
+      status: 'playing',
+      timeLeft: CFG.gameTime,
+      player: {
+        x: PLAYER_START.x, y: PLAYER_START.y,
+        radius: CFG.robberRadius,
+        facing: -Math.PI / 2,
+        moving: false,
+        walk: 0,
+        hidden: false,
+        hideSpot: null,
+        nearSpot: null,
+        nearGem: null,
+        stealT: 0,
+        caught: false
+      },
+      mates: [],
+      cops: [],
+      gems: [],
+      stolen: 0,
+      caught: 0,
+      t: 0,
+      events: [],
+      shake: 0,
+      spotted: 0,
+      threatX: PLAYER_START.x,
+      threatY: PLAYER_START.y
+    };
+    for (var i = 0; i < GEMS.length; i++) {
+      g.gems.push({ x: GEMS[i].x, y: GEMS[i].y, taken: false, id: i });
+    }
+    g.mates.push(makeMate(1, ROBBER_STARTS[1].x, ROBBER_STARTS[1].y));
+    g.mates.push(makeMate(2, ROBBER_STARTS[2].x, ROBBER_STARTS[2].y));
+    for (var m = 0; m < g.mates.length; m++) seekGem(g, g.mates[m]);
+    g.cops.push(makeCop(0));
+    g.cops.push(makeCop(1));
+    return g;
+  }
+
+  // đèn pin của cảnh sát có chiếu trúng điểm (x,y) không
+  function copLightHits(c, x, y, d) {
+    if (d > CFG_R.copLightRange) return false;
+    var ang = Math.atan2(y - c.y, x - c.x);
+    if (Math.abs(normAngle(ang - c.facing)) > CFG_R.copLightHalfAngle) return false;
+    return hasLOS(c.x, c.y, x, y);
+  }
+
+  function copSees(g, c, r) {
+    if (!r || r.caught) return false;
+    var d = distXY(r.x, r.y, c.x, c.y);
+    if (r === g.player && r.hidden) {
+      // đang trốn: chỉ bị lộ khi cảnh sát đứng sát hoặc rọi đèn đúng vào chỗ trốn
+      return d < CFG_R.hiddenStepped || (d < CFG_R.hiddenDiscover && copLightHits(c, r.x, r.y, d));
+    }
+    if (d < CFG_R.copAmbient) return hasLOS(c.x, c.y, r.x, r.y);
+    return copLightHits(c, r.x, r.y, d);
+  }
+
+  function copSpot(g, c) {
+    var best = null, bd = Infinity;
+    if (copSees(g, c, g.player)) { best = g.player; bd = distXY(g.player.x, g.player.y, c.x, c.y); }
+    for (var i = 0; i < g.mates.length; i++) {
+      var m = g.mates[i];
+      if (!copSees(g, c, m)) continue;
+      var d = distXY(m.x, m.y, c.x, c.y);
+      if (d < bd) { bd = d; best = m; }
+    }
+    return best;
+  }
+
+  function updateCop(g, c, dt) {
+    c.walk += dt;
+    var seen = copSpot(g, c);
+    if (seen) {
+      if (c.state !== 'chase') g.events.push({ type: 'spotted', x: seen.x, y: seen.y });
+      if (seen === g.player && seen.hidden) {
+        unhide(g);
+        g.events.push({ type: 'found', x: seen.x, y: seen.y });
+      }
+      c.state = 'chase';
+      c.target = seen;
+      c.chaseT = CFG_R.copSpotTime;
+      c.lastSeen = { x: seen.x, y: seen.y };
+      c.alert = 1;
+      g.spotted = 1.1;
+    } else {
+      c.alert = Math.max(0, c.alert - dt);
+      if (c.state === 'chase') {
+        c.chaseT -= dt;
+        if (c.chaseT <= 0) {
+          c.state = 'patrol';
+          c.target = null;
+          c.way = null;
+          c.path = null;
+        }
+      }
+    }
+
+    var px = c.x, py = c.y;
+    if (c.state === 'chase') {
+      var tgt = (c.target && !c.target.caught && !(c.target === g.player && c.target.hidden)) ? c.target : c.lastSeen;
+      if (tgt) {
+        followPath(c, dt, CFG_R.copChase, tgt.x, tgt.y);
+        if (c.target) { c.lastSeen.x = c.target.x; c.lastSeen.y = c.target.y; }
+      }
+    } else {
+      if (!c.way || distXY(c.x, c.y, c.way.x, c.way.y) < 34) {
+        var idx = Math.floor(Math.random() * PATROL_POINTS.length);
+        for (var t = 0; t < 5 && c.way &&
+             distXY(PATROL_POINTS[idx].x, PATROL_POINTS[idx].y, c.way.x, c.way.y) < 280; t++) {
+          idx = Math.floor(Math.random() * PATROL_POINTS.length);
+        }
+        c.way = PATROL_POINTS[idx];
+        c.path = null;
+      }
+      followPath(c, dt, CFG_R.copSpeed, c.way.x, c.way.y);
+    }
+
+    var mvx = c.x - px, mvy = c.y - py;
+    if (Math.abs(mvx) + Math.abs(mvy) > 0.01) c.dir = Math.atan2(mvy, mvx);
+    // quét đèn qua lại khi đi tuần, chĩa thẳng khi đuổi
+    c.facing = c.state === 'chase' ? c.dir : c.dir + Math.sin(g.t * 1.25 + c.phase) * 0.95;
+  }
+
+  function nearestCopTo(g, x, y) {
+    var best = null, bd = Infinity;
+    for (var i = 0; i < g.cops.length; i++) {
+      var d = distXY(g.cops[i].x, g.cops[i].y, x, y);
+      if (d < bd) { bd = d; best = g.cops[i]; }
+    }
+    return best ? { c: best, d: bd } : null;
+  }
+
+  function mateScared(g, m) {
+    for (var i = 0; i < g.cops.length; i++) {
+      var c = g.cops[i];
+      var d = distXY(c.x, c.y, m.x, m.y);
+      if (d > CFG_R.copLightRange) continue;
+      if (copLightHits(c, m.x, m.y, d)) return true;
+      if (d < CFG.fearRadius && hasLOS(c.x, c.y, m.x, m.y)) return true;
+    }
+    return false;
+  }
+
+  // điểm trốn gần người chơi (trong hoặc sát mép)
+  function hideSpotNear(g, e) {
+    var best = null, bd = Infinity;
+    for (var i = 0; i < HIDING.length; i++) {
+      var h = HIDING[i];
+      if (!h.cx) { h.cx = h.x + h.w / 2; h.cy = h.y + h.h / 2; }
+      if (pointInRect(e.x, e.y, h)) return h;
+      var dx = Math.max(h.x - e.x, 0, e.x - (h.x + h.w));
+      var dy = Math.max(h.y - e.y, 0, e.y - (h.y + h.h));
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= CFG_R.hideReach && d < bd) { bd = d; best = h; }
+    }
+    return best;
+  }
+
+  function gemNear(g, e) {
+    var best = null, bd = CFG_R.gemReach;
+    for (var i = 0; i < g.gems.length; i++) {
+      var gem = g.gems[i];
+      if (gem.taken) continue;
+      var d = distXY(gem.x, gem.y, e.x, e.y);
+      if (d <= bd) { bd = d; best = gem; }
+    }
+    return best;
+  }
+
+  function hideIn(g, h) {
+    var p = g.player;
+    var spot = nearestFreePoint(h.cx, h.cy, p.radius + 2) || { x: h.cx, y: h.cy };
+    p.x = spot.x;
+    p.y = spot.y;
+    p.hidden = true;
+    p.hideSpot = h;
+    p.stealT = 0;
+    g.events.push({ type: 'hide', x: p.x, y: p.y });
+  }
+
+  function unhide(g) {
+    var p = g.player;
+    if (!p || !p.hidden) return;
+    p.hidden = false;
+    p.hideSpot = null;
+    g.events.push({ type: 'unhide', x: p.x, y: p.y });
+  }
+
+  function stepRobberMode(g, dt, input) {
+    if (!g || g.status !== 'playing') return g;
+    if (!(dt > 0)) return g;
+    dt = Math.min(dt, 0.05);
+    input = input || {};
+    g.t += dt;
+    g.shake = Math.max(0, g.shake - dt * 40);
+    g.spotted = Math.max(0, g.spotted - dt);
+
+    var pl = g.player;
+    var ix = clamp(input.mx || 0, -1, 1);
+    var iy = clamp(input.my || 0, -1, 1);
+    var mag = Math.sqrt(ix * ix + iy * iy);
+
+    if (pl.hidden) {
+      pl.moving = false;
+      if (mag > 0.55) unhide(g);          // đẩy cần gạt mạnh = chui ra
+    }
+    if (!pl.hidden && mag > 0.08) {
+      var spd = CFG.playerSpeed * Math.min(1, mag) * 0.94;
+      ix /= mag; iy /= mag;
+      pl.facing = approachAngle(pl.facing, Math.atan2(iy, ix), Math.min(1, dt * 15));
+      moveCircle(pl, ix * spd * dt, iy * spd * dt);
+      pl.moving = true;
+      pl.walk += dt;
+    } else if (!pl.hidden) {
+      pl.moving = false;
+    }
+
+    pl.nearSpot = hideSpotNear(g, pl);
+    pl.nearGem = gemNear(g, pl);
+
+    if (input.act) {
+      if (pl.hidden) unhide(g);
+      else if (pl.nearSpot) hideIn(g, pl.nearSpot);
+    }
+
+    // trộm kim cương: giữ nút hành động khi đứng cạnh viên kim cương
+    if (!pl.hidden && input.hold && pl.nearGem) {
+      pl.stealT += dt;
+      if (pl.stealT >= CFG.stealTime) {
+        var got = pl.nearGem;
+        got.taken = true;
+        g.stolen++;
+        pl.stealT = 0;
+        pl.nearGem = null;
+        g.events.push({ type: 'steal', x: got.x, y: got.y });
+        g.shake = Math.max(g.shake, 7);
+        if (g.stolen >= g.gems.length) { g.status = 'robbers'; return g; }
+      }
+    } else {
+      var decay = pl.nearGem ? 0.5 : 2.4;
+      pl.stealT = Math.max(0, pl.stealT - dt * decay);
+    }
+
+    // đồng đội AI
+    for (var i = 0; i < g.mates.length; i++) {
+      var m = g.mates[i];
+      if (m.caught) continue;
+      var th = nearestCopTo(g, m.x, m.y);
+      g.threatX = th ? th.c.x : pl.x;
+      g.threatY = th ? th.c.y : pl.y;
+      robberThink(g, m, dt, mateScared(g, m), th ? th.d : 9999);
+    }
+
+    // cảnh sát AI
+    for (var j = 0; j < g.cops.length; j++) updateCop(g, g.cops[j], dt);
+
+    // bị bắt
+    for (var b = 0; b < g.cops.length; b++) {
+      var cb = g.cops[b];
+      if (distXY(cb.x, cb.y, pl.x, pl.y) <= CFG_R.copCatchRange) {
+        pl.caught = true;
+        g.events.push({ type: 'bust', x: pl.x, y: pl.y });
+        g.shake = 12;
+        g.status = 'busted';
+        return g;
+      }
+      for (var k = 0; k < g.mates.length; k++) {
+        var mb = g.mates[k];
+        if (mb.caught) continue;
+        if (distXY(cb.x, cb.y, mb.x, mb.y) <= CFG_R.copCatchRange) {
+          mb.caught = true;
+          mb.state = 'caught';
+          mb.path = null;
+          g.caught++;
+          g.events.push({ type: 'mate', x: mb.x, y: mb.y });
+        }
+      }
+    }
+
+    g.timeLeft -= dt;
+    if (g.timeLeft <= 0) {
+      g.timeLeft = 0;
+      g.status = g.stolen >= g.gems.length ? 'robbers' : 'cops';
+    }
+    return g;
+  }
+
+  function updateRobber(g, r, dt) {
+    if (r.caught) return;
+    var p = g.player;
+    var dx = r.x - p.x, dy = r.y - p.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    var lit = isLit(g, r.x, r.y, d);
+    var los = d < 420 ? hasLOS(r.x, r.y, p.x, p.y) : false;
+    g.threatX = p.x;
+    g.threatY = p.y;
+    robberThink(g, r, dt, lit || (d < CFG.fearRadius && los), d);
+  }
+
   return {
     W: W, H: H,
     WALLS: WALLS,
     HIDING: HIDING,
     GEMS: GEMS,
     CFG: CFG,
+    CFG_R: CFG_R,
     PLAYER_START: PLAYER_START,
     createGame: createGame,
+    createRobberGame: createRobberGame,
     step: step,
+    stepRobberMode: stepRobberMode,
+    copLightHits: copLightHits,
     castRay: castRay,
     hasLOS: hasLOS,
     hitsWall: hitsWall,
@@ -1002,9 +1427,12 @@ var GameCore = (function () {
     elTime.textContent = Math.ceil(g.timeLeft);
     chipStolen.className = 'chip' + (g.stolen >= 4 ? ' danger' : (g.stolen >= 2 ? ' warn' : ''));
     chipTime.className = 'chip' + (g.timeLeft <= 10 ? ' danger' : (g.timeLeft <= 20 ? ' warn' : ''));
-    var ready = C.nearestCatchable(g) !== null;
-    if (ready) btnCatch.classList.add('ready'); else btnCatch.classList.remove('ready');
-    if (g.catchCd > 0) btnCatch.classList.add('cool'); else btnCatch.classList.remove('cool');
+    if (g.mode === 'robber') {
+      var chased = false;
+      for (var i = 0; i < g.cops.length; i++) if (g.cops[i].state === 'chase') chased = true;
+      chipCaught.className = 'chip' + (chased ? ' danger' : (g.caught >= 1 ? ' warn' : ''));
+    }
+    setActionUi();
   }
 
   /* ---------------- drawing ---------------- */
@@ -1455,6 +1883,7 @@ var GameCore = (function () {
   }
 
   function draw(dt) {
+    if (game.mode === 'robber') { drawRobberScene(dt); return; }
     var g = game;
     var cam = camera();
     var shakeX = 0, shakeY = 0;
@@ -1550,6 +1979,22 @@ var GameCore = (function () {
         beep(180, 0.16, 0.09);
       } else if (e.type === 'miss') {
         beep(150, 0.05, 0.045);
+      } else if (e.type === 'spotted') {
+        floats.push({ x: e.x, y: e.y - 24, text: 'Spotted! 🚨', color: '#ff7b86', life: 1.2 });
+        beep(540, 0.08, 0.075); setTimeout(function () { beep(360, 0.12, 0.07); }, 80);
+      } else if (e.type === 'found') {
+        floats.push({ x: e.x, y: e.y - 24, text: 'Found! 🔦', color: '#ffd166', life: 1.2 });
+        beep(300, 0.14, 0.08);
+      } else if (e.type === 'bust') {
+        floats.push({ x: e.x, y: e.y - 24, text: 'Busted! 🚓', color: '#ff7b86', life: 1.6 });
+        beep(220, 0.2, 0.1); setTimeout(function () { beep(150, 0.3, 0.1); }, 160);
+      } else if (e.type === 'mate') {
+        floats.push({ x: e.x, y: e.y - 24, text: 'Crew caught! 🚓', color: '#ffb86b', life: 1.4 });
+        beep(260, 0.12, 0.08);
+      } else if (e.type === 'hide') {
+        beep(520, 0.05, 0.04);
+      } else if (e.type === 'unhide') {
+        beep(420, 0.05, 0.04);
       }
       if (e.type === 'steal' || e.type === 'catch') updateHud();
     }
@@ -1601,8 +2046,10 @@ var GameCore = (function () {
         my = Math.max(-1, Math.min(1, ky));
       }
 
-      C.step(game, dt, { mx: mx, my: my, catch: catchQueued });
+      if (game.mode === 'robber') C.stepRobberMode(game, dt, { mx: mx, my: my, act: actQueued, hold: actHeld });
+      else C.step(game, dt, { mx: mx, my: my, catch: catchQueued });
       catchQueued = false;
+      actQueued = false;
       drainEvents();
       updateHud();
       for (var hi = hints.length - 1; hi >= 0; hi--) {
@@ -1618,13 +2065,18 @@ var GameCore = (function () {
   }
 
   /* ---------------- screens ---------------- */
-  function startGame() {
-    game = C.createGame();
+  function startGame(which) {
+    var modeName = which === 'robber' ? 'robber' : 'cop';
+    game = modeName === 'robber' ? C.createRobberGame() : C.createGame();
     floats.length = 0;
     hints.length = 0;
     catchQueued = false;
+    actQueued = false;
+    actHeld = false;
+    lastActKey = '';
     keys = {};
     stickReset();
+    setActionUi();
     ov.classList.add('hide');
     running = true;
     lastTs = 0;
@@ -1632,8 +2084,69 @@ var GameCore = (function () {
     try { if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {}
   }
 
+  function resultCard(o) {
+    var stats = '';
+    for (var i = 0; i < o.stats.length; i++) {
+      stats += '<div><b>' + o.stats[i].v + '</b><span>' + o.stats[i].l + '</span></div>';
+    }
+    card.innerHTML =
+      '<div class="medal">' + o.medal + '</div>' +
+      '<h1 style="text-align:center;margin-bottom:6px">' + o.title + '</h1>' +
+      '<p class="sub" style="text-align:center;margin-bottom:16px">' + o.note + '</p>' +
+      '<div class="stat">' + stats + '</div>' +
+      '<button class="big" id="btnAgain">🔄 Play Again</button>' +
+      '<button class="side" id="btnSide">Change side</button>' +
+      '<p class="kbd">' + o.tip + '</p>';
+    document.getElementById('btnAgain').addEventListener('click', function () { startGame(o.mode); });
+    document.getElementById('btnSide').addEventListener('click', showStart);
+    ov.classList.remove('hide');
+  }
+
+  function showStart() {
+    running = false;
+    actHeld = false;
+    catchQueued = false;
+    actQueued = false;
+    card.innerHTML = startHTML;
+    bindStart();
+    ov.classList.remove('hide');
+  }
+
+  function bindStart() {
+    var bc = document.getElementById('btnCop');
+    var br = document.getElementById('btnRobber');
+    if (bc) bc.addEventListener('click', function () { startGame('cop'); });
+    if (br) br.addEventListener('click', function () { startGame('robber'); });
+  }
+
+  function endRobberGame() {
+    var g = game;
+    var won = g.status === 'robbers';
+    var busted = g.status === 'busted';
+    resultCard({
+      medal: won ? '💎' : '🚓',
+      title: won ? 'Robbers Win!' : (busted ? 'Busted! Cops Win!' : 'Cops Win!'),
+      note: won
+        ? 'All 5 diamonds looted — clean getaway!'
+        : (busted ? 'A cop caught you red-handed.' : 'Time ran out with only ' + g.stolen + '/5 diamonds.'),
+      stats: [
+        { v: g.stolen + '/5', l: 'DIAMONDS STOLEN' },
+        { v: g.caught + '/3', l: 'CREW CAUGHT' },
+        { v: Math.max(0, Math.ceil(g.timeLeft)) + 's', l: 'TIME LEFT' }
+      ],
+      mode: 'robber',
+      tip: won
+        ? 'Tip: your crew splits up on its own — spread out and the loot goes faster.'
+        : 'Tip: duck into a locker, crate or bush while a light sweeps past, then sneak on.'
+    });
+    if (won) { beep(660, 0.12, 0.1); setTimeout(function () { beep(880, 0.12, 0.1); }, 130); setTimeout(function () { beep(1180, 0.2, 0.1); }, 260); }
+    else { beep(300, 0.16, 0.1); setTimeout(function () { beep(200, 0.24, 0.1); }, 170); setTimeout(function () { beep(140, 0.34, 0.1); }, 380); }
+  }
+
   function endGame() {
     running = false;
+    actHeld = false;
+    if (game.mode === 'robber') { endRobberGame(); return; }
     var win = game.status === 'police';
     var medal = win ? '🏆' : '💎';
     var title = win ? 'Cops Win!' : 'Robbers Win!';
@@ -1641,26 +2154,24 @@ var GameCore = (function () {
       ? (game.caught >= 3 ? 'All 3 robbers caught — flawless!' : 'Time ran out and they never got all 5 diamonds.')
       : 'The robbers got away with all 5 diamonds!';
 
-    card.innerHTML =
-      '<div class="medal">' + medal + '</div>' +
-      '<h1 style="text-align:center;margin-bottom:6px">' + title + '</h1>' +
-      '<p class="sub" style="text-align:center;margin-bottom:16px">' + note + '</p>' +
-      '<div class="stat">' +
-      '<div><b>' + game.caught + '/3</b><span>ROBBERS CAUGHT</span></div>' +
-      '<div><b>' + game.stolen + '/5</b><span>DIAMONDS STOLEN</span></div>' +
-      '<div><b>' + Math.max(0, Math.ceil(game.timeLeft)) + 's</b><span>TIME LEFT</span></div>' +
-      '</div>' +
-      '<button class="big" id="btnStart">🔄 Play Again</button>' +
-      '<p class="kbd">Tip: shine into the hiding spots (lockers, crates, bushes) to flush robbers out, then get close and hit Catch!</p>';
-
-    document.getElementById('btnStart').addEventListener('click', startGame);
-
-    ov.classList.remove('hide');
+    resultCard({
+      medal: medal,
+      title: title,
+      note: note,
+      stats: [
+        { v: game.caught + '/3', l: 'ROBBERS CAUGHT' },
+        { v: game.stolen + '/5', l: 'DIAMONDS STOLEN' },
+        { v: Math.max(0, Math.ceil(game.timeLeft)) + 's', l: 'TIME LEFT' }
+      ],
+      mode: 'cop',
+      tip: 'Tip: shine into the hiding spots (lockers, crates, bushes) to flush robbers out, then get close and hit Catch!'
+    });
     if (win) { beep(660, 0.12, 0.1); setTimeout(function () { beep(880, 0.12, 0.1); }, 130); setTimeout(function () { beep(1180, 0.2, 0.1); }, 260); }
     else { beep(320, 0.16, 0.1); setTimeout(function () { beep(220, 0.24, 0.1); }, 170); setTimeout(function () { beep(150, 0.34, 0.1); }, 380); }
   }
 
-  document.getElementById('btnStart').addEventListener('click', startGame);
+  var startHTML = card.innerHTML;
+  bindStart();
 
   /* ---------------- controls: round joystick ---------------- */
   function setKnob(dx, dy) {
@@ -1758,33 +2269,362 @@ var GameCore = (function () {
   }
   bindStick();
 
-  function pressCatch(e) {
+  function pressAction(e) {
     if (e) e.preventDefault();
     if (!running) return;
-    catchQueued = true;
     btnCatch.classList.add('on');
-    setTimeout(function () { btnCatch.classList.remove('on'); }, 90);
+    setTimeout(function () { btnCatch.classList.remove('on'); }, 110);
+    if (game.mode === 'robber') { actQueued = true; actHeld = true; }
+    else { catchQueued = true; }
   }
-  btnCatch.addEventListener('pointerdown', pressCatch);
+  function releaseAction() { actHeld = false; }
+  btnCatch.addEventListener('pointerdown', function (e) {
+    try { btnCatch.setPointerCapture(e.pointerId); } catch (err) {}
+    pressAction(e);
+  });
+  btnCatch.addEventListener('pointerup', releaseAction);
+  btnCatch.addEventListener('pointercancel', releaseAction);
+  btnCatch.addEventListener('lostpointercapture', releaseAction);
   btnCatch.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   window.addEventListener('keydown', function (e) {
     if (e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') {
       e.preventDefault();
-      pressCatch(null);
+      if (e.repeat) return;
+      pressAction(null);
       return;
     }
     keys[e.key] = true;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) >= 0) e.preventDefault();
   });
-  window.addEventListener('keyup', function (e) { keys[e.key] = false; });
+  window.addEventListener('keyup', function (e) {
+    keys[e.key] = false;
+    if (e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') actHeld = false;
+  });
   window.addEventListener('blur', function () {
     keys = {};
+    actHeld = false;
     stickReset();
   });
 
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
   document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+
+  /* ================= ROBBER MODE: HUD ACTION BUTTON, VISION, SCENE ================= */
+
+  var actQueued = false;
+  var actHeld = false;
+  var lastActKey = '';
+
+  function setActionUi() {
+    var g = game;
+    if (!g || g.mode !== 'robber') {
+      if (lastActKey !== 'cop') {
+        btnCatch.innerHTML = '<span class="ico">🔦</span><span>Catch!</span>';
+        btnCatch.setAttribute('aria-label', 'Catch a robber');
+        btnCatch.classList.remove('act-steal', 'act-hide', 'act-out', 'stealing', 'idle');
+        btnCatch.style.removeProperty('--p');
+        lastActKey = 'cop';
+      }
+      var ready = C.nearestCatchable(g) !== null;
+      if (ready) btnCatch.classList.add('ready'); else btnCatch.classList.remove('ready');
+      if (g.catchCd > 0) btnCatch.classList.add('cool'); else btnCatch.classList.remove('cool');
+      return;
+    }
+
+    btnCatch.classList.remove('ready', 'cool');
+    var pl = g.player;
+    var ico = '💎', label = 'Steal', aria = 'Hold to steal the diamond', cls = 'act-steal';
+    if (pl.hidden) {
+      ico = '👁️'; label = 'Unhide'; aria = 'Come out of hiding'; cls = 'act-out';
+    } else if (pl.nearSpot) {
+      ico = '🥷'; label = 'Hide'; aria = 'Hide in this spot'; cls = 'act-hide';
+    }
+    var key = ico + label;
+    if (key !== lastActKey) {
+      btnCatch.innerHTML = '<span class="ico">' + ico + '</span><span>' + label + '</span>';
+      btnCatch.setAttribute('aria-label', aria);
+      lastActKey = key;
+    }
+    btnCatch.classList.toggle('act-steal', cls === 'act-steal');
+    btnCatch.classList.toggle('act-hide', cls === 'act-hide');
+    btnCatch.classList.toggle('act-out', cls === 'act-out');
+    btnCatch.classList.toggle('idle', !pl.hidden && !pl.nearSpot && !pl.nearGem);
+    btnCatch.classList.toggle('stealing', !!(pl.nearGem && pl.stealT > 0.01));
+    btnCatch.style.setProperty('--p', Math.min(1, pl.stealT / C.CFG.stealTime).toFixed(3));
+  }
+
+  /* ---------- what the robber can see ---------- */
+  function visionPolygon(p, R) {
+    var pts = [], N = 128;
+    for (var i = 0; i <= N; i++) {
+      var a = (i / N) * TAU;
+      var d = C.castRay(p.x, p.y, a, R);
+      pts.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d });
+    }
+    return pts;
+  }
+
+  function copBeamPts(c) {
+    var pts = [{ x: c.x, y: c.y }];
+    var N = 46, spread = C.CFG_R.copLightHalfAngle, R = C.CFG_R.copLightRange;
+    for (var i = 0; i <= N; i++) {
+      var a = c.facing - spread + (2 * spread) * (i / N);
+      var d = C.castRay(c.x, c.y, a, R);
+      pts.push({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d });
+    }
+    return pts;
+  }
+
+  function drawRobberFog(cam, shakeX, shakeY) {
+    var g = game, p = g.player;
+    fctx.setTransform(1, 0, 0, 1, 0, 0);
+    fctx.globalCompositeOperation = 'source-over';
+    fctx.clearRect(0, 0, fog.width, fog.height);
+    fctx.fillStyle = 'rgba(3,6,14,0.94)';
+    fctx.fillRect(0, 0, fog.width, fog.height);
+
+    fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fctx.translate(shakeX, shakeY);
+    fctx.translate(-cam.x * zoom, -cam.y * zoom);
+    fctx.scale(zoom, zoom);
+    fctx.globalCompositeOperation = 'destination-out';
+
+    // vùng nhìn rõ quanh mình (bị tường chắn)
+    var R = C.CFG_R.playerVision;
+    var poly = visionPolygon(p, R);
+    var grad = fctx.createRadialGradient(p.x, p.y, 18, p.x, p.y, R);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(0.52, 'rgba(0,0,0,0.97)');
+    grad.addColorStop(0.80, 'rgba(0,0,0,0.66)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    fctx.beginPath();
+    fctx.moveTo(poly[0].x, poly[0].y);
+    for (var i = 1; i < poly.length; i++) fctx.lineTo(poly[i].x, poly[i].y);
+    fctx.closePath();
+    fctx.fillStyle = grad;
+    fctx.fill();
+
+    // vệt đèn pin của cảnh sát AI — thấy được từ xa
+    for (var c = 0; c < g.cops.length; c++) {
+      var cop = g.cops[c];
+      var pts = copBeamPts(cop);
+      var bg = fctx.createRadialGradient(cop.x, cop.y, 8, cop.x, cop.y, C.CFG_R.copLightRange);
+      bg.addColorStop(0, 'rgba(0,0,0,0.92)');
+      bg.addColorStop(0.55, 'rgba(0,0,0,0.86)');
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
+      fctx.beginPath();
+      fctx.moveTo(pts[0].x, pts[0].y);
+      for (var k = 1; k < pts.length; k++) fctx.lineTo(pts[k].x, pts[k].y);
+      fctx.closePath();
+      fctx.fillStyle = bg;
+      fctx.fill();
+
+      var ar = C.CFG_R.copAmbient + 26;
+      var ag = fctx.createRadialGradient(cop.x, cop.y, 4, cop.x, cop.y, ar);
+      ag.addColorStop(0, 'rgba(0,0,0,1)');
+      ag.addColorStop(0.55, 'rgba(0,0,0,0.75)');
+      ag.addColorStop(1, 'rgba(0,0,0,0)');
+      fctx.beginPath();
+      fctx.arc(cop.x, cop.y, ar, 0, TAU);
+      fctx.fillStyle = ag;
+      fctx.fill();
+    }
+
+    fctx.globalCompositeOperation = 'source-over';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(fog, 0, 0);
+  }
+
+  function drawCopBeams(cam, shakeX, shakeY) {
+    var g = game;
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.translate(shakeX, shakeY);
+    ctx.translate(-cam.x * zoom, -cam.y * zoom);
+    ctx.scale(zoom, zoom);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < g.cops.length; i++) {
+      var c = g.cops[i];
+      var pts = copBeamPts(c);
+      var grd = ctx.createRadialGradient(c.x, c.y, 8, c.x, c.y, C.CFG_R.copLightRange);
+      grd.addColorStop(0, 'rgba(255,240,190,0.20)');
+      grd.addColorStop(0.5, 'rgba(255,232,170,0.10)');
+      grd.addColorStop(1, 'rgba(255,225,160,0)');
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+      ctx.closePath();
+      ctx.fillStyle = grd;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawRobberExtras(cam) {
+    var g = game, i, sx, sy, d;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // kim cương lấp lánh trong bóng tối để biết đường tìm
+    for (i = 0; i < g.gems.length; i++) {
+      var gem = g.gems[i];
+      if (gem.taken) continue;
+      d = Math.sqrt((gem.x - g.player.x) * (gem.x - g.player.x) + (gem.y - g.player.y) * (gem.y - g.player.y));
+      if (d < C.CFG_R.playerVision * 0.6) continue;
+      sx = (gem.x - cam.x) * zoom;
+      sy = (gem.y - cam.y) * zoom;
+      if (sx < 8 || sy < 8 || sx > viewW - 8 || sy > viewH - 8) continue;
+      var a = Math.max(0, 1 - d / 860) * 0.6;
+      if (a < 0.03) continue;
+      ctx.save();
+      ctx.globalAlpha = a * (0.72 + Math.sin(g.t * 2.6 + gem.id) * 0.28);
+      ctx.font = '19px -apple-system, Segoe UI, Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('💎', sx, sy);
+      ctx.restore();
+    }
+
+    // mũi tên chỉ viên kim cương gần nhất khi nó ở ngoài màn hình
+    var best = null, bd = Infinity;
+    for (i = 0; i < g.gems.length; i++) {
+      if (g.gems[i].taken) continue;
+      d = Math.sqrt((g.gems[i].x - g.player.x) * (g.gems[i].x - g.player.x) + (g.gems[i].y - g.player.y) * (g.gems[i].y - g.player.y));
+      if (d < bd) { bd = d; best = g.gems[i]; }
+    }
+    if (best) {
+      var padX = 46, padTop = 74, padBot = 176;
+      var gx = (best.x - cam.x) * zoom, gy = (best.y - cam.y) * zoom;
+      if (!(gx > padX && gx < viewW - padX && gy > padTop && gy < viewH - padBot)) {
+        var bx = Math.max(padX, Math.min(viewW - padX, gx));
+        var by = Math.max(padTop, Math.min(viewH - padBot, gy));
+        var ang = Math.atan2(gy - viewH / 2, gx - viewW / 2);
+        ctx.save();
+        ctx.globalAlpha = 0.62 + Math.sin(g.t * 4) * 0.14;
+        ctx.translate(bx, by);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#6fe3ff';
+        ctx.beginPath();
+        ctx.moveTo(20, 0); ctx.lineTo(4, -8); ctx.lineTo(4, 8);
+        ctx.closePath(); ctx.fill();
+        ctx.rotate(-ang);
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.font = '16px -apple-system, Segoe UI, Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💎', -6, 0);
+        ctx.restore();
+      }
+    }
+
+    // dấu hiệu đang trốn
+    if (g.player.hidden) {
+      sx = (g.player.x - cam.x) * zoom;
+      sy = (g.player.y - cam.y) * zoom;
+      ctx.save();
+      ctx.globalAlpha = 0.95;
+      ctx.font = '22px -apple-system, Segoe UI, Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🥷', sx, sy - 8);
+      ctx.restore();
+    }
+
+    // cảnh sát đang đuổi
+    for (i = 0; i < g.cops.length; i++) {
+      var c = g.cops[i];
+      if (c.state !== 'chase') continue;
+      sx = (c.x - cam.x) * zoom;
+      sy = (c.y - cam.y) * zoom - 28 * zoom;
+      ctx.save();
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = '#ff4d5e';
+      ctx.font = 'bold 20px -apple-system, Segoe UI, Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', sx, sy);
+      ctx.restore();
+    }
+  }
+
+  function drawRobberScene(dt) {
+    var g = game;
+    var cam = camera();
+    var shakeX = 0, shakeY = 0;
+    if (g.shake > 0.2) {
+      shakeX = (Math.random() - 0.5) * g.shake;
+      shakeY = (Math.random() - 0.5) * g.shake;
+    }
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#060a13';
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+    ctx.translate(-cam.x * zoom, -cam.y * zoom);
+    ctx.scale(zoom, zoom);
+
+    drawFloor(cam);
+
+    var occupied = {}, i;
+    for (i = 0; i < g.mates.length; i++) {
+      var m = g.mates[i];
+      if (m.caught || m.state !== 'hide' || !m.spot) continue;
+      for (var hh = 0; hh < C.HIDING.length; hh++) if (C.HIDING[hh] === m.spot) occupied[hh] = true;
+    }
+    if (g.player.hidden) {
+      for (var hp = 0; hp < C.HIDING.length; hp++) if (C.HIDING[hp] === g.player.hideSpot) occupied[hp] = true;
+    }
+    drawHidingBase(g.t, occupied);
+
+    for (i = 0; i < g.gems.length; i++) drawGem(g.gems[i], g.t);
+
+    for (i = 0; i < g.mates.length; i++) {
+      var mate = g.mates[i];
+      if (mate.caught) continue;
+      drawRobber(mate, g.t, mate.state === 'hide');
+    }
+    if (!g.player.hidden) drawRobber(g.player, g.t, false);
+
+    drawWalls(cam);
+
+    for (i = 0; i < g.cops.length; i++) drawPolice(g.cops[i], g.t);
+
+    ctx.restore();
+
+    drawRobberFog(cam, shakeX, shakeY);
+    drawCopBeams(cam, shakeX, shakeY);
+    drawGhostWalls(cam, shakeX, shakeY);
+    drawRobberExtras(cam);
+
+    // cảnh báo đỏ khi bị đèn pin bắt gặp
+    if (g.spotted > 0) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var a = Math.min(1, g.spotted) * 0.18;
+      var vg = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.30, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72);
+      vg.addColorStop(0, 'rgba(255,40,60,0)');
+      vg.addColorStop(1, 'rgba(255,40,60,' + a.toFixed(3) + ')');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+
+    // chữ nổi (toạ độ thế giới)
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.save();
+    ctx.translate(-cam.x * zoom, -cam.y * zoom);
+    ctx.scale(zoom, zoom);
+    drawFloats(dt || 0.016);
+    ctx.restore();
+
+    // viền tối
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.42, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.75);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.5)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, viewW, viewH);
+  }
 
   /* ---------------- boot ---------------- */
   window.__game = function () { return game; };
