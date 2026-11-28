@@ -47,15 +47,22 @@
     return { x: x, y: y, len: Math.sqrt(x * x + y * y) };
   }
 
-  f.addEventListener('load', function () {
-    w = f.contentWindow; d = f.document;
+  var started = false;
+  function boot() {
+    if (started) return;
+    started = true;
+    w = f.contentWindow; d = f.contentDocument;
     w.addEventListener('error', function (e) { errs.push(String(e.message)); });
     w.addEventListener('unhandledrejection', function (e) { errs.push('rejection ' + e.reason); });
     st = d.getElementById('stick');
     kn = d.getElementById('knob');
     btn = d.getElementById('catch');
+    if (!st || !kn || !btn) { log('EXCEPTION thiếu phần tử điều khiển'); finish(); return; }
     run().catch(function (e) { log('EXCEPTION ' + (e && e.stack || e)); finish(); });
-  });
+  }
+  f.addEventListener('load', boot);
+  if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentWindow.__game) boot();
+  setTimeout(boot, 2500);
 
   async function run() {
     log('title: ' + d.title);
