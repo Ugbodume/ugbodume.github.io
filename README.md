@@ -2,7 +2,7 @@
 
 Game HTML5 gọn trong một file duy nhất (`index.html`), chơi trực tiếp trên Safari của iPhone — không cần cài app, không cần kết nối mạng sau khi trang tải xong.
 
-**Chơi tại:** _đang cập nhật link_
+**Chơi tại:** https://chloehayi19-cloud.github.io/
 
 ## Cách chơi
 
