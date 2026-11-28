@@ -9,7 +9,8 @@
 <title>Cảnh sát vs Tội phạm — Bản chơi thử</title>
 <style>
   :root{
-    --k: 58px;
+    --stick: 132px;
+    --knob: 56px;
     --ink: #e7eeff;
     --glass: rgba(13,20,38,.78);
     --edge: rgba(120,160,255,.24);
@@ -50,32 +51,81 @@
   .chip.danger b{ color:#ff7b86; }
   @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.06);} }
 
-  /* ---------- điều khiển ---------- */
-  #pad{
+  /* ---------- cần gạt tròn (virtual joystick) ---------- */
+  #stick{
     position:fixed; z-index:7;
-    left: calc(14px + env(safe-area-inset-left));
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    display:grid; gap:6px;
-    grid-template-columns: repeat(3, var(--k));
-    grid-template-rows: repeat(3, var(--k));
-    touch-action:none;
-  }
-  .dir{
-    -webkit-appearance:none; appearance:none;
-    border:1px solid rgba(150,185,255,.28);
-    background: linear-gradient(180deg, rgba(38,54,95,.85), rgba(18,27,50,.9));
-    color:#d7e3ff; font-size:20px; line-height:1;
-    border-radius:14px; display:flex; align-items:center; justify-content:center;
-    box-shadow: 0 5px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.09);
+    left: calc(16px + env(safe-area-inset-left));
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    width: var(--stick); height: var(--stick);
+    border-radius:50%;
     touch-action:none; user-select:none; -webkit-user-select:none;
-    transition: transform .06s ease, background .1s ease;
-    padding:0;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+    background: radial-gradient(circle at 50% 40%,
+                  rgba(64,98,170,.30) 0%,
+                  rgba(20,32,58,.46) 58%,
+                  rgba(9,15,30,.58) 100%);
+    border:1.5px solid rgba(150,185,255,.26);
+    box-shadow: 0 10px 26px rgba(0,0,0,.45),
+                inset 0 0 24px rgba(110,165,255,.10),
+                inset 0 1px 0 rgba(255,255,255,.07);
+    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+    transition: border-color .16s ease, box-shadow .18s ease;
   }
-  .dir[data-dir="up"]{ grid-area:1 / 2; }
-  .dir[data-dir="left"]{ grid-area:2 / 1; }
-  .dir[data-dir="right"]{ grid-area:2 / 3; }
-  .dir[data-dir="down"]{ grid-area:3 / 2; }
-  .dir.on{ background: linear-gradient(180deg, rgba(90,140,255,.95), rgba(45,80,180,.95)); transform: scale(.94); color:#fff; }
+  #stick::before{
+    content:''; position:absolute; inset:13px; border-radius:50%;
+    border:1px dashed rgba(150,185,255,.20);
+    pointer-events:none;
+  }
+  #stick .tick{
+    position:absolute; left:50%; top:7px; width:0; height:0; margin-left:-4.5px;
+    border-left:4.5px solid transparent; border-right:4.5px solid transparent;
+    border-bottom:7px solid rgba(150,185,255,.34);
+    pointer-events:none;
+  }
+  #stick .tick.dn{ top:auto; bottom:7px; border-bottom:0; border-top:7px solid rgba(150,185,255,.34); }
+  #stick .tick.rt{
+    left:auto; right:7px; top:50%; margin:0; margin-top:-4.5px;
+    border-top:4.5px solid transparent; border-bottom:4.5px solid transparent;
+    border-left:7px solid rgba(150,185,255,.34); border-right:0;
+  }
+  #stick .tick.lf{
+    left:7px; top:50%; margin:0; margin-top:-4.5px;
+    border-top:4.5px solid transparent; border-bottom:4.5px solid transparent;
+    border-right:7px solid rgba(150,185,255,.34); border-left:0;
+  }
+  #knob{
+    position:absolute; left:50%; top:50%;
+    width: var(--knob); height: var(--knob); border-radius:50%;
+    transform: translate(-50%,-50%);
+    background: radial-gradient(circle at 37% 30%, #7fa8ff 0%, #3f6ad0 44%, #1d3a86 100%);
+    border:1.5px solid rgba(196,218,255,.55);
+    box-shadow: 0 6px 16px rgba(0,0,0,.5),
+                inset 0 2px 6px rgba(255,255,255,.30),
+                inset 0 -5px 9px rgba(0,0,0,.35);
+    display:flex; align-items:center; justify-content:center;
+    will-change: transform;
+    transition: transform .17s cubic-bezier(.2,.9,.3,1), box-shadow .15s ease;
+    pointer-events:none;
+  }
+  #knob .grip{
+    width:30%; height:30%; border-radius:50%;
+    border:2px solid rgba(228,238,255,.5);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.4);
+  }
+  #stick.active{
+    border-color: rgba(155,195,255,.52);
+    box-shadow: 0 10px 30px rgba(0,0,0,.5),
+                0 0 28px rgba(90,140,255,.32),
+                inset 0 0 28px rgba(120,170,255,.16),
+                inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  #stick.active #knob{
+    transition: box-shadow .12s ease;
+    box-shadow: 0 0 22px rgba(125,175,255,.55),
+                inset 0 2px 6px rgba(255,255,255,.36),
+                inset 0 -5px 9px rgba(0,0,0,.35);
+  }
+  #stick.active::before{ border-color: rgba(150,190,255,.30); }
 
   #catch{
     position:fixed; z-index:7;
@@ -147,14 +197,13 @@
   .medal{ font-size:40px; text-align:center; line-height:1; margin:2px 0 8px; }
 
   @media (max-height: 640px){
-    :root{ --k: 50px; }
+    :root{ --stick: 116px; --knob: 50px; }
     #catch{ width:92px; height:92px; font-size:15px; }
     .card{ padding:18px 16px; }
     .card h1{ font-size:19px; }
   }
   @media (min-width: 900px){
-    :root{ --k: 62px; }
-    #pad{ left:32px; bottom:32px; }
+    #stick{ left:34px; bottom:34px; --stick: 150px; --knob: 62px; }
     #catch{ right:36px; bottom:34px; width:118px; height:118px; }
   }
 </style>
@@ -168,11 +217,12 @@
   <div class="chip" id="chipTime"><span class="ico">⏱</span><b id="vTime">60</b><span>giây</span></div>
 </div>
 
-<div id="pad">
-  <button class="dir" data-dir="up" aria-label="Đi lên">▲</button>
-  <button class="dir" data-dir="left" aria-label="Đi sang trái">◀</button>
-  <button class="dir" data-dir="right" aria-label="Đi sang phải">▶</button>
-  <button class="dir" data-dir="down" aria-label="Đi xuống">▼</button>
+<div id="stick" role="slider" aria-label="Cần gạt di chuyển — kéo theo hướng muốn đi">
+  <span class="tick up"></span>
+  <span class="tick dn"></span>
+  <span class="tick lf"></span>
+  <span class="tick rt"></span>
+  <div id="knob"><span class="grip"></span></div>
 </div>
 
 <button id="catch" aria-label="Bắt tội phạm"><span class="ico">🔦</span><span>Bắt!</span></button>
@@ -189,7 +239,7 @@
       <li><span class="e">🏆</span><span class="win">Bắt đủ <b>3/3</b> tên, hoặc hết <b>60 giây</b> mà chúng chưa trộm đủ → <b>Phe Cảnh sát thắng</b>.</span></li>
     </ul>
     <button class="big" id="btnStart">▶ Chơi ngay</button>
-    <p class="kbd">Máy tính: phím mũi tên / WASD + <b>Space</b> để bắt<br>Điện thoại: nút mũi tên góc trái, nút 🔦 Bắt! góc phải</p>
+    <p class="kbd">Máy tính: phím mũi tên / WASD + <b>Space</b> để bắt<br>Điện thoại: <b>kéo cần gạt tròn</b> góc trái để đi (360°), nút 🔦 Bắt! góc phải</p>
   </div>
 </div>
 
@@ -827,9 +877,10 @@ var GameCore = (function () {
     var iy = clamp(input.my || 0, -1, 1);
     var mag = Math.sqrt(ix * ix + iy * iy);
     if (mag > 0.08) {
+      var spd = CFG.playerSpeed * Math.min(1, mag);   // cần gạt: nghiêng ít đi chậm, nghiêng hết đi nhanh
       ix /= mag; iy /= mag;
       pl.facing = approachAngle(pl.facing, Math.atan2(iy, ix), Math.min(1, dt * 15));
-      moveCircle(pl, ix * CFG.playerSpeed * dt, iy * CFG.playerSpeed * dt);
+      moveCircle(pl, ix * spd * dt, iy * spd * dt);
       pl.moving = true;
       pl.walk += dt;
     } else {
@@ -915,9 +966,12 @@ var GameCore = (function () {
   var chipTime = document.getElementById('chipTime');
 
   var btnCatch = document.getElementById('catch');
-  var padEl = document.getElementById('pad');
+  var stickEl = document.getElementById('stick');
+  var knobEl = document.getElementById('knob');
 
-  var dirs = { up: false, down: false, left: false, right: false };
+  // trạng thái cần gạt: id = ngón đang giữ, x/y = hướng đơn vị, mag = 0..1 (độ nghiêng)
+  var stick = { id: null, x: 0, y: 0, mag: 0, cx: 0, cy: 0, max: 40 };
+  var STICK_DEAD = 0.12;
   var keys = {};
 
   /* ---------------- khung hình ---------------- */
@@ -1354,7 +1408,7 @@ var GameCore = (function () {
   }
 
   function drawHints(cam) {
-    var padX = 46, padTop = 74, padBot = 158;
+    var padX = 46, padTop = 74, padBot = 176;
     for (var i = 0; i < hints.length; i++) {
       var h = hints[i];
       var sx = (h.x - cam.x) * zoom;
@@ -1533,14 +1587,19 @@ var GameCore = (function () {
     lastTs = ts;
 
     if (running) {
-      var mx = (dirs.right ? 1 : 0) - (dirs.left ? 1 : 0);
-      var my = (dirs.down ? 1 : 0) - (dirs.up ? 1 : 0);
-      if (keys.ArrowLeft || keys.a || keys.A) mx -= 1;
-      if (keys.ArrowRight || keys.d || keys.D) mx += 1;
-      if (keys.ArrowUp || keys.w || keys.W) my -= 1;
-      if (keys.ArrowDown || keys.s || keys.S) my += 1;
-      mx = Math.max(-1, Math.min(1, mx));
-      my = Math.max(-1, Math.min(1, my));
+      var kx = 0, ky = 0;
+      if (keys.ArrowLeft || keys.a || keys.A) kx -= 1;
+      if (keys.ArrowRight || keys.d || keys.D) kx += 1;
+      if (keys.ArrowUp || keys.w || keys.W) ky -= 1;
+      if (keys.ArrowDown || keys.s || keys.S) ky += 1;
+      var mx, my;
+      if (stick.mag > 0.001 && stick.id !== null) {
+        mx = stick.x * stick.mag;
+        my = stick.y * stick.mag;
+      } else {
+        mx = Math.max(-1, Math.min(1, kx));
+        my = Math.max(-1, Math.min(1, ky));
+      }
 
       C.step(game, dt, { mx: mx, my: my, catch: catchQueued });
       catchQueued = false;
@@ -1564,9 +1623,8 @@ var GameCore = (function () {
     floats.length = 0;
     hints.length = 0;
     catchQueued = false;
-    dirs.up = dirs.down = dirs.left = dirs.right = false;
     keys = {};
-    clearPadStates();
+    stickReset();
     ov.classList.add('hide');
     running = true;
     lastTs = 0;
@@ -1604,37 +1662,101 @@ var GameCore = (function () {
 
   document.getElementById('btnStart').addEventListener('click', startGame);
 
-  /* ---------------- điều khiển ---------------- */
-  function clearPadStates() {
-    var btns = padEl.querySelectorAll('.dir');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('on');
+  /* ---------------- điều khiển: cần gạt tròn ---------------- */
+  function setKnob(dx, dy) {
+    knobEl.style.transform = 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
   }
 
-  function bindDir(btn) {
-    var dir = btn.getAttribute('data-dir');
-    function on(e) {
-      e.preventDefault();
-      dirs[dir] = true;
-      btn.classList.add('on');
-      if (btn.setPointerCapture && e.pointerId !== undefined) {
-        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-    }
-    function off(e) {
-      if (e) e.preventDefault();
-      dirs[dir] = false;
-      btn.classList.remove('on');
-    }
-    btn.addEventListener('pointerdown', on);
-    btn.addEventListener('pointerup', off);
-    btn.addEventListener('pointercancel', off);
-    btn.addEventListener('pointerleave', off);
-    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  function stickReset() {
+    stick.id = null;
+    stick.x = 0;
+    stick.y = 0;
+    stick.mag = 0;
+    stickEl.classList.remove('active');
+    knobEl.style.transition = '';
+    setKnob(0, 0);
   }
-  (function () {
-    var btns = padEl.querySelectorAll('.dir');
-    for (var i = 0; i < btns.length; i++) bindDir(btns[i]);
-  })();
+
+  function stickDown(id, clientX, clientY) {
+    var r = stickEl.getBoundingClientRect();
+    if (!r.width) return;
+    stick.cx = r.left + r.width / 2;
+    stick.cy = r.top + r.height / 2;
+    stick.max = Math.max(26, r.width / 2 - (knobEl.offsetWidth || 56) * 0.34);
+    stick.id = id;
+    stickEl.classList.add('active');
+    knobEl.style.transition = 'none';
+    stickMove(id, clientX, clientY);
+  }
+
+  function stickMove(id, clientX, clientY) {
+    if (stick.id === null || id !== stick.id) return;
+    var dx = clientX - stick.cx, dy = clientY - stick.cy;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d > stick.max) {
+      dx = dx / d * stick.max;
+      dy = dy / d * stick.max;
+      d = stick.max;
+    }
+    setKnob(dx, dy);
+    var tilt = d / stick.max;                    // 0..1 theo độ dài kéo
+    if (tilt < STICK_DEAD) {
+      stick.x = 0; stick.y = 0; stick.mag = 0;   // vùng chết quanh tâm
+    } else {
+      var k = (tilt - STICK_DEAD) / (1 - STICK_DEAD);
+      stick.x = d > 0.001 ? dx / d : 0;
+      stick.y = d > 0.001 ? dy / d : 0;
+      stick.mag = 0.45 + 0.55 * Math.min(1, k);  // nghiêng nhẹ vẫn đi, nghiêng hết = tốc độ tối đa
+    }
+  }
+
+  function bindStick() {
+    if (window.PointerEvent) {
+      stickEl.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (stick.id !== null) return;           // ngón thứ hai chạm đế: bỏ qua, giữ nguyên ngón đang kéo
+        try { stickEl.setPointerCapture(e.pointerId); } catch (err) {}
+        stickDown(e.pointerId, e.clientX, e.clientY);
+      });
+      stickEl.addEventListener('pointermove', function (e) {
+        if (stick.id === null || e.pointerId !== stick.id) return;
+        e.preventDefault();
+        stickMove(e.pointerId, e.clientX, e.clientY);
+      });
+      var release = function (e) {
+        if (stick.id === null || e.pointerId !== stick.id) return;
+        stickReset();
+      };
+      stickEl.addEventListener('pointerup', release);
+      stickEl.addEventListener('pointercancel', release);
+      stickEl.addEventListener('lostpointercapture', release);
+    } else {
+      // Safari cũ không có Pointer Events
+      var tid = null;
+      stickEl.addEventListener('touchstart', function (e) {
+        if (tid !== null) return;
+        var t = e.changedTouches[0];
+        tid = t.identifier;
+        stickDown(tid, t.clientX, t.clientY);
+        e.preventDefault();
+      }, { passive: false });
+      stickEl.addEventListener('touchmove', function (e) {
+        for (var i = 0; i < e.changedTouches.length; i++) {
+          var t = e.changedTouches[i];
+          if (t.identifier === tid) { stickMove(tid, t.clientX, t.clientY); e.preventDefault(); return; }
+        }
+      }, { passive: false });
+      var tend = function (e) {
+        for (var i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === tid) { tid = null; stickReset(); return; }
+        }
+      };
+      stickEl.addEventListener('touchend', tend);
+      stickEl.addEventListener('touchcancel', tend);
+    }
+    stickEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  bindStick();
 
   function pressCatch(e) {
     if (e) e.preventDefault();
@@ -1658,8 +1780,7 @@ var GameCore = (function () {
   window.addEventListener('keyup', function (e) { keys[e.key] = false; });
   window.addEventListener('blur', function () {
     keys = {};
-    dirs.up = dirs.down = dirs.left = dirs.right = false;
-    clearPadStates();
+    stickReset();
   });
 
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
