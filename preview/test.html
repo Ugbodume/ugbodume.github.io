@@ -22,6 +22,12 @@
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function near(a, b, tol) { return Math.abs(a - b) <= tol; }
+  function angDiff(a, b) {
+    var d = a - b;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return Math.abs(d);
+  }
 
   var f = document.getElementById('phone');
   var w, d, st, kn, btn, errs = [];
@@ -97,7 +103,7 @@
     var kd = knobOffset();
     detail.right = { dx: +(a1.x - a0.x).toFixed(1), dy: +(a1.y - a0.y).toFixed(1), knob: +kd.len.toFixed(1), facing: +g.player.facing.toFixed(2) };
     check('kéo phải → đi sang phải', a1.x - a0.x > 25, 'Δx=' + (a1.x - a0.x).toFixed(1));
-    check('kéo phải → đèn pin quay 0°', near(g.player.facing, 0, 0.18), 'facing=' + g.player.facing.toFixed(2));
+    check('kéo phải → đèn pin quay 0°', angDiff(g.player.facing, 0) < 0.18, 'facing=' + g.player.facing.toFixed(2));
     check('nút tròn đi theo ngón tay', kd.len > 20, 'knob=' + kd.len.toFixed(1) + 'px');
 
     // ---- 3. kéo xuống (90°)
@@ -106,7 +112,7 @@
     await sleep(500);
     var b1 = { x: g.player.x, y: g.player.y };
     check('kéo xuống → đi xuống', b1.y - b0.y > 25, 'Δy=' + (b1.y - b0.y).toFixed(1));
-    check('kéo xuống → đèn pin quay 90°', near(g.player.facing, Math.PI / 2, 0.2), 'facing=' + g.player.facing.toFixed(2));
+    check('kéo xuống → đèn pin quay 90°', angDiff(g.player.facing, Math.PI / 2) < 0.2, 'facing=' + g.player.facing.toFixed(2));
 
     // ---- 4. chéo lên trái (~225°): kiểm tra 360°
     var d0 = { x: g.player.x, y: g.player.y };
@@ -115,7 +121,7 @@
     var d1 = { x: g.player.x, y: g.player.y };
     check('kéo chéo lên-trái → đi đúng hướng chéo',
       d1.x - d0.x < -15 && d1.y - d0.y < -15, 'Δ=' + (d1.x - d0.x).toFixed(1) + ',' + (d1.y - d0.y).toFixed(1));
-    check('góc chéo = -135°', near(g.player.facing, -Math.PI * 0.75, 0.22), 'facing=' + g.player.facing.toFixed(2));
+    check('góc chéo = -135°', angDiff(g.player.facing, -Math.PI * 0.75) < 0.22, 'facing=' + g.player.facing.toFixed(2) + ' (chuẩn hoá ' + (Math.atan2(Math.sin(g.player.facing), Math.cos(g.player.facing)) * 180 / Math.PI).toFixed(1) + '°)');
 
     // ---- 5. kéo quá mép: nút bị chặn ở vành, vẫn đi
     var e0 = { x: g.player.x, y: g.player.y };
@@ -163,7 +169,23 @@
     var i1 = { x: g.player.x, y: g.player.y };
     check('phím mũi tên trái trên máy tính vẫn đi', i1.x - i0.x < -10, 'Δx=' + (i1.x - i0.x).toFixed(1));
 
-    // ---- 9. vẫn không có lỗi JS sau khi chơi
+    // ---- 9. kéo bằng chuột (pointerType: mouse) vẫn chạy
+    var m0 = { x: g.player.x, y: g.player.y };
+    var peMouse = function (type, x, y) {
+      st.dispatchEvent(new w.PointerEvent(type, {
+        pointerId: 21, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y,
+        button: 0, buttons: type === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true
+      }));
+    };
+    peMouse('pointerdown', c.x, c.y);
+    peMouse('pointermove', c.x - 55, c.y + 25);
+    await sleep(450);
+    peMouse('pointerup', c.x - 55, c.y + 25);
+    var m1 = { x: g.player.x, y: g.player.y };
+    check('kéo bằng chuột (máy tính) cũng đi được', (m0.x - m1.x) > 12 && (m1.y - m0.y) > 4,
+      'Δ=' + (m1.x - m0.x).toFixed(1) + ',' + (m1.y - m0.y).toFixed(1));
+
+    // ---- 10. vẫn không có lỗi JS sau khi chơi
     check('không lỗi JS trong suốt bài test', errs.length === 0, errs.join(' | '));
     check('canvas vẽ đúng kích thước khung 390x844',
       Math.abs(d.getElementById('cv').getBoundingClientRect().width - 390) < 2 &&
