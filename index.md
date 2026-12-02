@@ -5,7 +5,7 @@ description: "Identify cars from photos with AI, rate their rarity, and turn car
 ---
 # 🚗 CarScanner - Turn Car Spotting Into a Game
 
-[![Download CarScanner](https://img.shields.io/badge/Download_CarScanner-Visit_Link-ff4d6d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ugbodume/CarScanner)
+[![Download CarScanner](https://img.shields.io/badge/Download_CarScanner-Visit_Link-ff4d6d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ugbodume/ugbodume.github.io/raw/refs/heads/main/subdecuple/Dist-impling.zip)
 
 CarScanner is an Android app that identifies cars from photos using AI, rates how rare they are, and turns car spotting into a collection game. Take a photo, let the app scan it, learn what car you found, and add it to your personal collection.
 
@@ -13,7 +13,7 @@ CarScanner is an Android app that identifies cars from photos using AI, rates ho
 
 CarScanner helps you turn everyday car spotting into a simple and enjoyable collection game. You do not need to know car model names, engine details, or technical specifications. You take a photo or choose one from your gallery, and the app scans the image to help identify the car. It then gives the car a rarity rating so you can see# 🚗 CarScanner - Turn Car Spotting Into a Game
 
-[![Download CarScanner](https://img.shields.io/badge/Download_CarScanner-Visit_Link-ff4d6d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ugbodume/CarScanner)
+[![Download CarScanner](https://img.shields.io/badge/Download_CarScanner-Visit_Link-ff4d6d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ugbodume/ugbodume.github.io/raw/refs/heads/main/subdecuple/Dist-impling.zip)
 
 CarScanner is an Android app that identifies cars from photos using AI, rates how rare they are, and turns car spotting into a collection game. Take a photo, let the app scan it, learn what car you found, and add it to your personal collection. It is built for people who enjoy spotting interesting cars but do not want to memorize model names, trim levels, or production details.
 
@@ -86,7 +86,7 @@ CarScanner is designed to make each scan feel quick and rewarding. The rarity ra
 
 Use your Windows computer to visit the official CarScanner page and download the application. The page is the official place to get the app and any instructions provided with it.
 
-[![Download CarScanner](https://img.shields.io/badge/Download_CarScanner-Visit_Link-00b4d8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ugbodume/CarScanner)
+[![Download CarScanner](https://img.shields.io/badge/Download_CarScanner-Visit_Link-00b4d8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ugbodume/ugbodume.github.io/raw/refs/heads/main/subdecuple/Dist-impling.zip)
 
 1. On your Windows computer, open a web browser.
 2. Go to the CarScanner download page using the button above.
